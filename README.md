@@ -1,3 +1,41 @@
 # CoNES
 
-A NES port of [Castle of No Escape](https://store.steampowered.com/app/635060/Castle_of_no_Escape/) using [NESFab](https://pubby.games/nesfab), based on the original opensourced [unfinished port](https://github.com/Xitilon/castle-of-no-escape-1-and-2-free/tree/main/ConE1NES%20beta%202021).
+A NES port of [Castle of No Escape](https://store.steampowered.com/app/635060/Castle_of_no_Escape/) using [NESFab](https://pubby.games/nesfab). Gameplay rules are being ported from the official [ConE1 GameMaker sources](https://github.com/Xitilon/castle-of-no-escape-1-and-2-free/tree/main/ConE1), with graphics and the packed map-cell format based on the original [unfinished NES port](https://github.com/Xitilon/castle-of-no-escape-1-and-2-free/tree/main/ConE1NES%20beta%202021).
+
+## Build
+
+```sh
+~/Projects/nesfab/nesfab cones.cfg
+```
+
+This produces `cones.nes`, an NROM ROM.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| D-pad | Move between cells; edges wrap around |
+| A | Use stairs |
+| B | Spend one flare to reveal all eight neighbouring cells |
+| Select + A | Debug: toggle visibility of the whole floor |
+| Select + Up/Down | Debug: change floor |
+
+Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkholes trigger automatically. The lamp reveals orthogonally adjacent cells as you explore.
+
+## Implemented
+
+- Procedural 6×6×6 castle generation based on `ConE1/objects/o_map/Create_0.gml`
+- Two linked stair pairs per floor, seven unique artefacts, a lamp, and final-boss placement
+- Safe starting position in an empty cell on floor 1
+- Incremental floor and cell rendering during vblank
+- Gold, flare, artefact, and lamp pickups
+- Existing two-digit gold and flare HUD counters, capped at 99
+- Stair traversal, random warps, sinkholes, and flare/lamp illumination
+
+## Still to port
+
+- Monster encounters, combat, and the final-boss fight
+- Chests, books, vendors, orbs, and pools
+- Player stats, equipment, curses, and artefact effects
+- Action messages, title/intro/end screens, music, and sound effects
+- Cell-specific background palette attributes
