@@ -1,19 +1,27 @@
 //76543210 - 8-bit format of the CoNE map cell
 //1xxxxxxx - visited (known) cell
-//v1iiihhh - is a monster, where iii is the monster upper index, hhh is its current HP
-//Monster's upper index is current_floor mod 2, so full undex is 8*upper+lower
+//v1iiihhh - is a monster, where iii is the monster lower index, hhh is its current HP
+//Monster's upper index is current_floor mod 2, so full index is 8*upper+lower
 //v01xxxxx - an item:
-//  if 5 set, 4 - is an artefact //???
-//v011xxx_ - 0-4 gems, 5 goldsign, 6 bluefire
+//  if 5 set, it's an artefact
+//v011_iii - 0-4 gems, 5 goldsign, 6 bluefire
+//  if not, it's a common item
 //v010xx__ - 0 gold, 1 flare, 2 lamp, 3 unused
-//v010hhhh - final boss with hhhh extra HP
+//v001hhhh - final boss with hhhh extra HP
 //v000iiii - interactive object:
 //    0 empty cell, 1 chest,       2 book, 3 vendor
 //    4 stairs up,  5 stairs down, 6 warp, 7 sinkhole
 //    8 orb,        9 pool, 10-14 unused (different vendors?)
 //    15 - empty cell
 
-//Cell type constants
+//Cell flags and type constants
+ct U CELL_KNOWN = $80
+ct U CELL_TYPE = $7F
+ct U MONSTER = $40
+ct U COLLECTABLE = $20
+ct U ARTEFACT = $30
+ct U FINAL_BOSS = $1F
+ct U EMPTY = $00
 ct U CHEST = $01
 ct U BOOK = $02
 ct U VENDOR = $03
@@ -25,15 +33,21 @@ ct U ORB = $08
 ct U POOL = $09
 ct U COIN = $24
 ct U FLARE = $28
+ct U LAMP = $2A
 
 //Get the the NW tile of a cell.         
 //They are organized in 2x2 metatiles, so the rest are:
 //      x NW NE x + 1
 //x + $10 SW SE x + $11
 ct fn cell_tile() U[128]
-    U[128] res
+    U[128] res = U[128]()
     res[COIN] = $6C
     res[FLARE] = $6E
+    res[LAMP] = $4E
+    for U i = $10; i < $20; i += 1 //Final boss HP variants
+        res[i] = $E0
+    for U i = $30; i < $38; i += 1 //Artefacts
+        res[i] = $40 | ((i & $07) << 1)
     res[STAIRS_DOWN] = $80
     res[STAIRS_UP] = $82
     res[BOOK] = $86
