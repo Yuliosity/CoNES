@@ -142,6 +142,25 @@ fn generate_map()
         for U i = 0; i < sinkhole_count; i += 1
             place_on_floor(z, SINKHOLE)
 
+ct UU FLOOR_DIGIT_ADDR = $2000 + 3 * $20 + 29
+ct UU GOLD_COUNT_ADDR = $2218
+ct UU FLARE_COUNT_ADDR = $2278
+
+fn draw_u2(UU addr, U value)
+    U tens = 0
+    while value >= 10
+        value -= 10
+        tens += 1
+    ppu_reset_addr(addr)
+    {PPUDATA}($30 + tens)
+    {PPUDATA}($30 + value)
+
+fn draw_hud()
+    ppu_reset_addr(FLOOR_DIGIT_ADDR)
+    {PPUDATA}($30 + player_z + 1)
+    draw_u2(GOLD_COUNT_ADDR, gold)
+    draw_u2(FLARE_COUNT_ADDR, flares)
+
 //OAM addresses for cells of a floor
 ct fn cell_addr() UU[36]
     UU[36] res
@@ -179,6 +198,7 @@ fn show_current_cell()
     i += U(player_z * 36)
     map[i] |= CELL_KNOWN
     render_cell(addr, cell_tile()[map[i] & CELL_TYPE])
+    draw_hud()
     action = ACT_NOTHING
 
 fn render_floor()
@@ -195,7 +215,8 @@ fn render_floor()
             else //Hidden cell
                 render_cell(cell_addr()[to_redraw], $2E)
     if !to_redraw
-            action = ACT_NOTHING
+        draw_hud()
+        action = ACT_NOTHING
     //TODO: set attributes
 
 fn redraw()
