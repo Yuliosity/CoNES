@@ -36,13 +36,18 @@ ct U NO_EMPTY_MAP_CELL = 216
 vars /level
     U[216] map
     Bool visible_debug = false
+    Bool process_cell = false
     U action = 0
     U to_redraw = 0
 
 vars /player
     U player_x = 2
     U player_y = 2
-    U player_z = 2
+    U player_z = 0
+    U gold = 0
+    U flares = 0
+    U artefacts = 0
+    Bool lamp = false
     //U player_hp = 10
 
 //Return an empty cell on a floor, or NO_EMPTY_CELL if the floor is full.
@@ -172,25 +177,25 @@ fn show_current_cell()
     U i = U(player_y * 6) + player_x
     UU addr = cell_addr()[i]
     i += U(player_z * 36)
-    map[i] |= $80
-    render_cell(addr, cell_tile()[map[i] & $7F])
+    map[i] |= CELL_KNOWN
+    render_cell(addr, cell_tile()[map[i] & CELL_TYPE])
+    action = ACT_NOTHING
 
 fn render_floor()
     I.map cell = I.map(floor_offset()[player_z])
-    UU row_addr = cell_addr()[0]
     if visible_debug
         for U i = 0; i < 6; i += 1
             to_redraw -= 1
-            render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & $7F])
+            render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & CELL_TYPE])
     else
         for U i = 0; i < 6; i += 1
             to_redraw -= 1
-            if (cell[to_redraw] & $80)
-                render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & $7F])
+            if (cell[to_redraw] & CELL_KNOWN)
+                render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & CELL_TYPE])
             else //Hidden cell
                 render_cell(cell_addr()[to_redraw], $2E)
     if !to_redraw
-        action = ACT_NOTHING
+            action = ACT_NOTHING
     //TODO: set attributes
 
 fn redraw()
@@ -226,48 +231,172 @@ fn set_player_y()
     set_oam_y(8, scr_y + 8)
     set_oam_y(12, scr_y + 8)
 
+fn player_cell_index() U
+: +inline
+    return U(player_z * 36) + U(player_y * 6) + player_x
+
 fn set_visible()
 : +inline
-    U i = U(player_z * 36) + U(player_y * 6) + player_x
-    map[i] |= $80
+    map[player_cell_index()] |= CELL_KNOWN
 
 fn queue_draw_floor()
 : +inline
     action = ACT_DRAW_FLOOR
     to_redraw = 36
 
+fn reveal_cell(U x, U y)
+: +inline
+    map[floor_offset()[player_z] + U(y * 6) + x] |= CELL_KNOWN
+
+fn illuminate_lamp()
+    reveal_cell(dec_wrap(player_x), player_y)
+    reveal_cell(inc_wrap(player_x), player_y)
+    reveal_cell(player_x, dec_wrap(player_y))
+    reveal_cell(player_x, inc_wrap(player_y))
+
+fn queue_current_redraw()
+    if lamp
+        illuminate_lamp()
+        queue_draw_floor()
+    else
+        action = ACT_DRAW_CELL
+
+fn visit_current_cell()
+    set_visible()
+    process_cell = true
+    queue_current_redraw()
+
+fn visit_new_floor()
+    set_visible()
+    process_cell = true
+    if lamp
+        illuminate_lamp()
+    queue_draw_floor()
+
+fn add_gold(U amount)
+    if gold > 99 - amount
+        gold = 99
+    else
+        gold += amount
+
+fn add_flares(U amount)
+    if flares > 99 - amount
+        flares = 99
+    else
+        flares += amount
+
+//Automatic cell effects from ConE1/objects/o_map/Other_10.gml.
+fn process_current_cell()
+    process_cell = false
+    U i = player_cell_index()
+    U cell = map[i] & CELL_TYPE
+
+    if cell == WARP
+        player_x = randb(6)
+        player_y = randb(6)
+        player_z = randb(6)
+        set_player_x()
+        set_player_y()
+        visit_new_floor()
+        return
+    else if cell == SINKHOLE
+        player_z = dec_wrap(player_z)
+        visit_new_floor()
+        return
+
+    Bool collected = false
+    if cell == COIN
+        add_gold(1 + randb(5))
+        collected = true
+    else if cell == FLARE
+        add_flares(1 + randb(3))
+        collected = true
+    else if cell == LAMP
+        lamp = true
+        collected = true
+    else if (cell & $30) == ARTEFACT
+        U bit = 1
+        for U n = 0; n < (cell & 7); n += 1
+            bit <<= 1
+        artefacts |= bit
+        collected = true
+
+    if collected
+        map[i] = CELL_KNOWN //Collected cells become empty, but stay known.
+        queue_current_redraw()
+
+fn use_flare()
+    if flares == 0
+        return
+    flares -= 1
+
+    U left = dec_wrap(player_x)
+    U right = inc_wrap(player_x)
+    U up = dec_wrap(player_y)
+    U down = inc_wrap(player_y)
+    reveal_cell(left, player_y)
+    reveal_cell(right, player_y)
+    reveal_cell(player_x, up)
+    reveal_cell(player_x, down)
+    reveal_cell(left, up)
+    reveal_cell(left, down)
+    reveal_cell(right, up)
+    reveal_cell(right, down)
+    queue_draw_floor()
+
+fn activate_current_cell()
+    U cell = map[player_cell_index()] & CELL_TYPE
+    if cell == STAIRS_UP
+        player_z = inc_wrap(player_z)
+        visit_new_floor()
+    else if cell == STAIRS_DOWN
+        player_z = dec_wrap(player_z)
+        visit_new_floor()
+
 fn pads_level()
+    //Do not move or process another cell while the PPU is busy.
+    if action != ACT_NOTHING
+        return
+    if process_cell
+        process_current_cell()
+        return
+
     U pressed = pads[0].pressed
-    if pressed & BUTTON_UP
-        //Debug: move between floors
+    if pressed & BUTTON_A
         if pads[0].held & BUTTON_SELECT
-            player_z = dec_wrap(player_z)
+            //Debug: show/hide every cell.
+            visible_debug = !visible_debug
             queue_draw_floor()
+        else
+            activate_current_cell()
+    else if pressed & BUTTON_B
+        use_flare()
+    else if pressed & BUTTON_UP
+        if pads[0].held & BUTTON_SELECT
+            //Debug: move between floors.
+            player_z = dec_wrap(player_z)
+            visit_new_floor()
         else
             player_y = dec_wrap(player_y)
             set_player_y()
-            action = ACT_DRAW_CELL
+            visit_current_cell()
     else if pressed & BUTTON_DOWN
-        //Debug: move between floors
         if pads[0].held & BUTTON_SELECT
+            //Debug: move between floors.
             player_z = inc_wrap(player_z)
-            queue_draw_floor()
+            visit_new_floor()
         else
             player_y = inc_wrap(player_y)
             set_player_y()
-            action = ACT_DRAW_CELL
-    if pressed & BUTTON_LEFT
+            visit_current_cell()
+    else if pressed & BUTTON_LEFT
         player_x = dec_wrap(player_x)
         set_player_x()
-        action = ACT_DRAW_CELL
+        visit_current_cell()
     else if pressed & BUTTON_RIGHT
         player_x = inc_wrap(player_x)
         set_player_x()
-        action = ACT_DRAW_CELL
-    //DEBUG: show/hide cells
-    if pressed & BUTTON_A && pads[0].held & BUTTON_SELECT
-        visible_debug = !visible_debug
-        queue_draw_floor()
+        visit_current_cell()
 
 nmi main_nmi()
     redraw()
