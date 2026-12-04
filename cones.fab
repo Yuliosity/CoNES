@@ -30,6 +30,9 @@ ct U ACT_NOTHING = 0
 ct U ACT_DRAW_CELL = 1
 ct U ACT_DRAW_FLOOR = 2
 
+ct U NO_EMPTY_CELL = 36
+ct U NO_EMPTY_MAP_CELL = 216
+
 vars /level
     U[216] map
     Bool visible_debug = false
@@ -42,39 +45,97 @@ vars /player
     U player_z = 2
     //U player_hp = 10
 
+//Return an empty cell on a floor, or NO_EMPTY_CELL if the floor is full.
+fn random_empty_cell(U z) U
+    U offset = floor_offset()[z]
+    for U tries = 0; tries < 100; tries += 1
+        U i = randb(36)
+        if map[offset + i] == EMPTY
+            return i
+    //Do not let an unlucky random sequence lose a required object.
+    for U i = 0; i < 36; i += 1
+        if map[offset + i] == EMPTY
+            return i
+    return NO_EMPTY_CELL
+
+//Return an empty cell anywhere in the castle, or NO_EMPTY_MAP_CELL if full.
+fn random_empty_map_cell() U
+    for U tries = 0; tries < 100; tries += 1
+        U i = randb(216)
+        if map[i] == EMPTY
+            return i
+    for U i = 0; i < 216; i += 1
+        if map[i] == EMPTY
+            return i
+    return NO_EMPTY_MAP_CELL
+
+fn place_on_floor(U z, U cell)
+    U i = random_empty_cell(z)
+    if i != NO_EMPTY_CELL
+        map[floor_offset()[z] + i] = cell
+
+fn place_in_castle(U cell)
+    U i = random_empty_map_cell()
+    if i != NO_EMPTY_MAP_CELL
+        map[i] = cell
+
+//Stairs share X/Y on adjacent floors, including the wrap from floor 6 to 1.
+fn place_stair_pair(U z)
+    U next_z = z + 1
+    if next_z == 6
+        next_z = 0
+    U offset = floor_offset()[z]
+    U next_offset = floor_offset()[next_z]
+    for U tries = 0; tries < 200; tries += 1
+        U i = randb(36)
+        if map[offset + i] == EMPTY && map[next_offset + i] == EMPTY
+            map[offset + i] = STAIRS_UP
+            map[next_offset + i] = STAIRS_DOWN
+            return
+
+//Map layout follows ConE1/objects/o_map/Create_0.gml.
 fn generate_map()
     for U i = 0; i < 216; i += 1
-        U x = rand()
-        U y
-        if x < $50
-            y = $40 | (x & 8 << 3) | (x & 8) //Monster type x mod 8, with type-dependent HP
-        else if x < $60
-            y = CHEST
-        else if x < $70
-            y = BOOK
-        else if x < $80
-            y = COIN
-        else if x < $90
-            y = FLARE
-        else if x < $98
-            y = VENDOR
-        else if x < $A0
-            y = WARP
-        else if x < $A8
-            y = SINKHOLE
-        else if x < $B0
-            y = ORB
-        else if x < $B8
-            y = POOL
+        U roll = randb(16)
+        if roll < 5
+            U monster = randb(8)
+            map[i] = MONSTER | (monster << 3) | monster
+        else if roll == 5
+            map[i] = CHEST
+        else if roll == 6
+            map[i] = BOOK
+        else if roll == 7
+            map[i] = COIN
+        else if roll == 8
+            map[i] = FLARE
         else
-            y = $00 //Empty
-        map[i] = y
+            map[i] = EMPTY
 
-        // TODO: also place:
-        // artefacts
-        // final boss
-        // stairs
-        // lamp
+    //Seven unique artefacts and one final boss.
+    for U i = 0; i < 7; i += 1
+        place_in_castle(ARTEFACT | i)
+    place_in_castle(FINAL_BOSS)
+
+    //Two linked stair pairs on every floor.
+    for U pair = 0; pair < 2; pair += 1
+        for U z = 0; z < 6; z += 1
+            place_stair_pair(z)
+
+    place_in_castle(LAMP)
+
+    for U z = 0; z < 6; z += 1
+        place_on_floor(z, VENDOR)
+        place_on_floor(z, VENDOR)
+        place_on_floor(z, ORB)
+        place_on_floor(z, POOL)
+
+    U warp_count = 1 + randb(2)
+    U sinkhole_count = 1 + randb(2)
+    for U z = 0; z < 6; z += 1
+        for U i = 0; i < warp_count; i += 1
+            place_on_floor(z, WARP)
+        for U i = 0; i < sinkhole_count; i += 1
+            place_on_floor(z, SINKHOLE)
 
 //OAM addresses for cells of a floor
 ct fn cell_addr() UU[36]
@@ -230,9 +291,18 @@ mode main()
 
     load_nametable(@level_bkg)
     generate_map()
-    player_x = randb(6)
-    player_y = randb(6)
-    player_z = randb(6)
+
+    //Always start in a safe, empty cell on floor 1.
+    player_z = 0
+    U start = random_empty_cell(0)
+    if start == NO_EMPTY_CELL
+        start = randb(36)
+        map[start] = EMPTY
+    player_x = start
+    player_y = 0
+    while player_x >= 6
+        player_x -= 6
+        player_y += 1
     show_current_cell()
 
     //Set the player sprite
