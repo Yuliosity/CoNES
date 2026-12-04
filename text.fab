@@ -1,0 +1,89 @@
+//The layout's text glyphs: space, A-Z, sentinel, comma, hyphen, period,
+//question mark, and 0-9. The sentinel fills the otherwise unused tile $1B.
+charmap(" ABCDEFGHIJKLMNOPQRSTUVWXYZ\0,.-?0123456789", '\0')
+: stows /text
+
+ct CCC/text NO_TEXT = @""
+
+ct UU TEXT_LINE1_ADDR = $2000 + 26 * $20 + 2
+ct UU TEXT_LINE2_ADDR = $2000 + 27 * $20 + 2
+ct UU TEXT_LINE3_ADDR = $2000 + 28 * $20 + 2
+ct U TEXT_CHUNK_SIZE = 16
+
+vars /messages
+    CCC/text message_text1 = NO_TEXT
+    CCC/text message_text2 = NO_TEXT
+    CCC/text message_text3 = NO_TEXT
+    U[3] message_lengths = U[3]()
+    U[3] message_new_lengths = U[3]()
+    U message_line = 0
+    U message_offset = 0
+    UU message_number_addr = 0
+    U message_number = 0
+
+fn text_length(CCC/text text) U
+    U length = 0
+    while length < 30
+        if text{UU(length)} == charmap.sentinel
+            return length
+        length += 1
+    return length
+
+fn show_message(CCC/text line1, CCC/text line2, CCC/text line3)
+    message_text1 = line1
+    message_text2 = line2
+    message_text3 = line3
+    message_new_lengths[0] = text_length(line1)
+    message_new_lengths[1] = text_length(line2)
+    message_new_lengths[2] = text_length(line3)
+    message_line = 1
+    message_offset = 0
+    message_number_addr = 0
+
+fn show_message_number(UU addr, U value)
+    message_number_addr = addr
+    message_number = value
+
+//Write only new text and any obsolete tail from the previous message.
+fn draw_text(UU addr, CCC/text text, U offset, U count, U new_length)
+    ppu_reset_addr(addr)
+    for UU i = 0; i < count; i += 1
+        U c = 0
+        if offset + U(i) < new_length
+            c = text{UU(offset) + i}
+        {PPUDATA}(c)
+
+//Render small chunks during vblank to avoid corrupting the visible scroll.
+fn render_text()
+    UU addr = TEXT_LINE1_ADDR
+    CCC/text text = message_text1
+    U index = message_line - 1
+    if message_line == 2
+        addr = TEXT_LINE2_ADDR
+        text = message_text2
+    else if message_line == 3
+        addr = TEXT_LINE3_ADDR
+        text = message_text3
+
+    U new_length = message_new_lengths[index]
+    U target_length = message_lengths[index]
+    if new_length > target_length
+        target_length = new_length
+    U count = target_length - message_offset
+    if count > TEXT_CHUNK_SIZE
+        count = TEXT_CHUNK_SIZE
+
+    addr += UU(message_offset)
+    draw_text(addr, text, message_offset, count, new_length)
+    if message_number_addr >= addr && message_number_addr < addr + UU(count)
+        ppu_reset_addr(message_number_addr)
+        {PPUDATA}($20 + message_number)
+
+    message_offset += count
+    if message_offset >= target_length
+        message_lengths[index] = new_length
+        message_offset = 0
+        message_line += 1
+        if message_line > 3
+            message_line = 0
+    ppu_reset_scroll(0, 0)

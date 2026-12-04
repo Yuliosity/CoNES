@@ -31,11 +31,12 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Gold, flare, artefact, and lamp pickups
 - Existing two-digit gold and flare HUD counters, capped at 99
 - Stair traversal, random warps, sinkholes, and flare/lamp illumination
+- Three-line English room/action messages, including numbered pickups
 
 ## Still to port
 
 - Monster encounters, combat, and the final-boss fight
 - Chests, books, vendors, orbs, and pools
 - Player stats, equipment, curses, and artefact effects
-- Action messages, title/intro/end screens, music, and sound effects
+- Title/intro/end screens, music, and sound effects
 - Cell-specific background palette attributes

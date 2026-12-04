@@ -37,6 +37,7 @@ vars /level
     U[216] map
     Bool visible_debug = false
     Bool process_cell = false
+    Bool suppress_description = false
     U action = 0
     U to_redraw = 0
 
@@ -226,6 +227,8 @@ fn redraw()
         show_current_cell()
     else if action == ACT_DRAW_FLOOR
         render_floor()
+    else if message_line != 0
+        render_text()
 
 fn inc_wrap(U val) U
     val += 1
@@ -306,9 +309,51 @@ fn add_flares(U amount)
     else
         flares += amount
 
+fn artefact_name(U type) CCC/text
+    if type == 0
+        return @"SIGN"
+    else if type == 1
+        return @"OPAL"
+    else if type == 2
+        return @"PEARL"
+    else if type == 3
+        return @"RUBY"
+    else if type == 4
+        return @"DIAMOND"
+    else if type == 5
+        return @"EMERALD"
+    return @"BLUE FIRE"
+
+//Room descriptions use the English text from ConE1/objects/o_init/Alarm_0.gml.
+fn describe_cell(U cell)
+    if cell == EMPTY
+        show_message(@"THIS ROOM IS EMPTY", NO_TEXT, NO_TEXT)
+    else if cell == STAIRS_DOWN
+        show_message(@"YOU CAN GO DOWNSTAIRS", NO_TEXT, NO_TEXT)
+    else if cell == STAIRS_UP
+        show_message(@"YOU CAN GO UPSTAIRS", NO_TEXT, NO_TEXT)
+    else if cell == CHEST
+        show_message(@"YOU FOUND AN ANCIENT CHEST", NO_TEXT, NO_TEXT)
+    else if cell == BOOK
+        show_message(@"YOU FOUND A BOOK", NO_TEXT, NO_TEXT)
+    else if cell == POOL
+        show_message(@"YOU FOUND A POOL", NO_TEXT, NO_TEXT)
+    else if cell == ORB
+        show_message(@"YOU FOUND A CRYSTAL ORB", NO_TEXT, NO_TEXT)
+    else if cell == VENDOR
+        show_message(@"YOU ENCOUNTER A VENDOR", NO_TEXT, NO_TEXT)
+    else if cell == FINAL_BOSS
+        show_message(@"YOU ENCOUNTER NIKOLAI", @"IT LOOKS AGGRESSIVE", NO_TEXT)
+    else if cell & MONSTER
+        show_message(@"YOU ENCOUNTER", @"A MONSTER", @"IT LOOKS AGGRESSIVE")
+    else
+        show_message(@"???", NO_TEXT, NO_TEXT)
+
 //Automatic cell effects from ConE1/objects/o_map/Other_10.gml.
 fn process_current_cell()
     process_cell = false
+    Bool describe = !suppress_description
+    suppress_description = false
     U i = player_cell_index()
     U cell = map[i] & CELL_TYPE
 
@@ -319,37 +364,56 @@ fn process_current_cell()
         set_player_x()
         set_player_y()
         visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU ARE BEING TELEPORTED", NO_TEXT, NO_TEXT)
         return
     else if cell == SINKHOLE
         player_z = dec_wrap(player_z)
         visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU FALL INTO A SINKHOLE", NO_TEXT, NO_TEXT)
         return
 
     Bool collected = false
     if cell == COIN
-        add_gold(1 + randb(5))
+        U amount = 1 + randb(5)
+        add_gold(amount)
+        show_message(@"YOU FOUND 0 GOLD", NO_TEXT, NO_TEXT)
+        show_message_number(TEXT_LINE1_ADDR + 10, amount)
         collected = true
     else if cell == FLARE
-        add_flares(1 + randb(3))
+        U amount = 1 + randb(3)
+        add_flares(amount)
+        if amount == 1
+            show_message(@"YOU FOUND 0 FLARE", NO_TEXT, NO_TEXT)
+        else
+            show_message(@"YOU FOUND 0 FLARES", NO_TEXT, NO_TEXT)
+        show_message_number(TEXT_LINE1_ADDR + 10, amount)
         collected = true
     else if cell == LAMP
         lamp = true
+        show_message(@"YOU FOUND A LAMP", @"IT ILLUMINATES ROOMS", @"AROUND YOU")
         collected = true
     else if (cell & $30) == ARTEFACT
         U bit = 1
         for U n = 0; n < (cell & 7); n += 1
             bit <<= 1
         artefacts |= bit
+        show_message(@"YOU FOUND AN ARTEFACT", artefact_name(cell & 7), NO_TEXT)
         collected = true
 
     if collected
         map[i] = CELL_KNOWN //Collected cells become empty, but stay known.
         queue_current_redraw()
+    else if describe
+        describe_cell(cell)
 
 fn use_flare()
     if flares == 0
+        show_message(@"YOU HAVE NO FLARES", NO_TEXT, NO_TEXT)
         return
     flares -= 1
+    show_message(@"YOU LIGHT A FLARE", NO_TEXT, NO_TEXT)
 
     U left = dec_wrap(player_x)
     U right = inc_wrap(player_x)
@@ -370,13 +434,19 @@ fn activate_current_cell()
     if cell == STAIRS_UP
         player_z = inc_wrap(player_z)
         visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU WENT UPSTAIRS", NO_TEXT, NO_TEXT)
     else if cell == STAIRS_DOWN
         player_z = dec_wrap(player_z)
         visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU WENT DOWNSTAIRS", NO_TEXT, NO_TEXT)
+    else
+        show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
 
 fn pads_level()
     //Do not move or process another cell while the PPU is busy.
-    if action != ACT_NOTHING
+    if action != ACT_NOTHING || message_line != 0
         return
     if process_cell
         process_current_cell()
@@ -454,6 +524,7 @@ mode main()
         player_x -= 6
         player_y += 1
     show_current_cell()
+    describe_cell(EMPTY)
 
     //Set the player sprite
     set_oam_pa(0, $02, 0)
