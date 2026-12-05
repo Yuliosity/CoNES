@@ -66,15 +66,13 @@ ct fn monster_palette() U[16]
     return res
 
 //Palette indexes for cell types. Unique items use their low three-bit ID.
-ct fn cell_palette() U[128]
-    U[128] res = U[128]()
+ct fn cell_palette() U[64]
+    U[64] res = U[64]()
     ct U[8] unique_palettes = U[8](0, 1, 1, 0, 2, 0, 1, 1)
     for U i = 0; i < 8; i += 1
         res[UNIQUE_ITEM + i] = unique_palettes[i]
     for U i = $10; i < $20; i += 1 //Final boss HP variants
         res[i] = 1
-    for U i = 0; i < 64; i += 1 //Lower-floor monsters
-        res[MONSTER + i] = monster_palette()[(i >> 3) & 7]
     res[VENDOR] = 1
     res[BOOK] = 1
     res[FLARE] = 1

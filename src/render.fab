@@ -85,8 +85,8 @@ ct fn attribute_cell() U[100]
     return res
 
 fn current_cell_palette(U cell) U
-    if (cell & MONSTER) && (player_z & 1)
-        return monster_palette()[8 + ((cell >> 3) & 7)]
+    if cell & MONSTER
+        return monster_palette()[((player_z & 1) << 3) | ((cell >> 3) & 7)]
     return cell_palette()[cell & CELL_TYPE]
 
 fn compute_attribute(U index) U
