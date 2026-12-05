@@ -2,11 +2,10 @@
 //1xxxxxxx - visited (known) cell
 //v1iiihhh - is a monster, where iii is the monster lower index, hhh is its current HP
 //Monster's upper index is current_floor mod 2, so full index is 8*upper+lower
-//v01xxxxx - an item:
-//  if 5 set, it's an artefact
-//v011_iii - 0-4 gems, 5 goldsign, 6 bluefire
-//  if not, it's a common item
-//v010xx__ - 0 gold, 1 flare, 2 lamp, 3 unused
+//v011xxxx - a unique item:
+//    0-4 gems, 5 bluefire, 6 goldsign, 7 lamp
+//v010xxii - common items, ii is count
+//    0 gold, 1 flare, 2-3 unused
 //v001hhhh - final boss with hhhh extra HP
 //v000iiii - interactive object:
 //    0 empty cell, 1 chest,       2 book, 3 vendor
@@ -19,7 +18,7 @@ ct U CELL_KNOWN = $80
 ct U CELL_TYPE = $7F
 ct U MONSTER = $40
 ct U COLLECTABLE = $20
-ct U ARTEFACT = $30
+ct U UNIQUE_ITEM = $30
 ct U FINAL_BOSS = $1F
 ct U EMPTY = $00
 ct U CHEST = $01
@@ -33,7 +32,7 @@ ct U ORB = $08
 ct U POOL = $09
 ct U COIN = $24
 ct U FLARE = $28
-ct U LAMP = $2A
+ct U LAMP = UNIQUE_ITEM | 7
 
 //Get the the NW tile of a cell.         
 //They are organized in 2x2 metatiles, so the rest are:
@@ -46,8 +45,8 @@ ct fn cell_tile() U[128]
     res[LAMP] = $4E
     for U i = $10; i < $20; i += 1 //Final boss HP variants
         res[i] = $E0
-    for U i = $30; i < $38; i += 1 //Artefacts
-        res[i] = $40 | ((i & $07) << 1)
+    for U i = 0; i < 8; i += 1
+        res[UNIQUE_ITEM + i] = $40 | (i << 1)
     res[STAIRS_DOWN] = $80
     res[STAIRS_UP] = $82
     res[BOOK] = $86

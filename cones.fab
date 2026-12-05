@@ -38,6 +38,7 @@ vars /level
     Bool visible_debug = false
     Bool process_cell = false
     Bool suppress_description = false
+    U inventory_dirty = 0
     U action = 0
     U to_redraw = 0
 
@@ -47,8 +48,7 @@ vars /player
     U player_z = 0
     U gold = 0
     U flares = 0
-    U artefacts = 0
-    Bool lamp = false
+    U artefacts = 0 //Bits 0-6: artefacts; bit 7: lamp.
     //U player_hp = 10
 
 //Return an empty cell on a floor, or NO_EMPTY_CELL if the floor is full.
@@ -117,17 +117,15 @@ fn generate_map()
         else
             map[i] = EMPTY
 
-    //Seven unique artefacts and one final boss.
-    for U i = 0; i < 7; i += 1
-        place_in_castle(ARTEFACT | i)
+    //Eight unique items, identified by bits 0-2, and one final boss.
+    for U i = 0; i < 8; i += 1
+        place_in_castle(UNIQUE_ITEM | i)
     place_in_castle(FINAL_BOSS)
 
     //Two linked stair pairs on every floor.
     for U pair = 0; pair < 2; pair += 1
         for U z = 0; z < 6; z += 1
             place_stair_pair(z)
-
-    place_in_castle(LAMP)
 
     for U z = 0; z < 6; z += 1
         place_on_floor(z, VENDOR)
@@ -162,6 +160,19 @@ fn draw_hud()
     draw_u2(GOLD_COUNT_ADDR, gold)
     draw_u2(FLARE_COUNT_ADDR, flares)
 
+//Inventory slots follow ConE1/objects/o_map/Draw_0.gml (one tile lower here).
+ct fn inventory_addr() UU[8]
+    UU[8] res = UU[8]()
+    res[0] = $20D6 //Opal
+    res[1] = $20D9 //Pearl
+    res[2] = $20DC //Ruby
+    res[3] = $2137 //Diamond
+    res[4] = $213B //Emerald
+    res[5] = $2196 //Blue fire
+    res[6] = $2199 //Goldsign
+    res[7] = $219C //Lamp
+    return res
+
 //OAM addresses for cells of a floor
 ct fn cell_addr() UU[36]
     UU[36] res
@@ -192,6 +203,15 @@ fn render_cell(UU addr, U tile)
         {PPUDATA}(tile + $11)
     ppu_reset_scroll(0, 0) //HACK
     //TODO: set attributes
+
+fn draw_inventory_item()
+    U bit = 1
+    for U i = 0; i < 8; i += 1
+        if inventory_dirty & bit
+            inventory_dirty &= ~bit
+            render_cell(inventory_addr()[i], $40 | (i << 1))
+            return
+        bit <<= 1
 
 fn show_current_cell()
     U i = U(player_y * 6) + player_x
@@ -227,6 +247,8 @@ fn redraw()
         show_current_cell()
     else if action == ACT_DRAW_FLOOR
         render_floor()
+    else if inventory_dirty != 0
+        draw_inventory_item()
     else if message_line != 0
         render_text()
 
@@ -279,7 +301,7 @@ fn illuminate_lamp()
     reveal_cell(player_x, inc_wrap(player_y))
 
 fn queue_current_redraw()
-    if lamp
+    if artefacts & $80
         illuminate_lamp()
         queue_draw_floor()
     else
@@ -293,7 +315,7 @@ fn visit_current_cell()
 fn visit_new_floor()
     set_visible()
     process_cell = true
-    if lamp
+    if artefacts & $80
         illuminate_lamp()
     queue_draw_floor()
 
@@ -309,20 +331,11 @@ fn add_flares(U amount)
     else
         flares += amount
 
-fn artefact_name(U type) CCC/text
-    if type == 0
-        return @"SIGN"
-    else if type == 1
-        return @"OPAL"
-    else if type == 2
-        return @"PEARL"
-    else if type == 3
-        return @"RUBY"
-    else if type == 4
-        return @"DIAMOND"
-    else if type == 5
-        return @"EMERALD"
-    return @"BLUE FIRE"
+ct fn artefact_names() CCC/text[8]
+    CCC/text[8] res = CCC/text[8](
+        @"OPAL", @"PEARL", @"RUBY", @"DIAMOND",
+        @"EMERALD", @"BLUE FIRE", @"GOLDSIGN", @"LAMP")
+    return res
 
 //Room descriptions use the English text from ConE1/objects/o_init/Alarm_0.gml.
 fn describe_cell(U cell)
@@ -348,6 +361,13 @@ fn describe_cell(U cell)
         show_message(@"YOU ENCOUNTER", @"A MONSTER", @"IT LOOKS AGGRESSIVE")
     else
         show_message(@"???", NO_TEXT, NO_TEXT)
+
+fn collect_inventory_item(U type)
+    U bit = 1
+    for U i = 0; i < type; i += 1
+        bit <<= 1
+    artefacts |= bit
+    inventory_dirty |= bit
 
 //Automatic cell effects from ConE1/objects/o_map/Other_10.gml.
 fn process_current_cell()
@@ -390,16 +410,13 @@ fn process_current_cell()
             show_message(@"YOU FOUND 0 FLARES", NO_TEXT, NO_TEXT)
         show_message_number(TEXT_LINE1_ADDR + 10, amount)
         collected = true
-    else if cell == LAMP
-        lamp = true
-        show_message(@"YOU FOUND A LAMP", @"IT ILLUMINATES ROOMS", @"AROUND YOU")
-        collected = true
-    else if (cell & $30) == ARTEFACT
-        U bit = 1
-        for U n = 0; n < (cell & 7); n += 1
-            bit <<= 1
-        artefacts |= bit
-        show_message(@"YOU FOUND AN ARTEFACT", artefact_name(cell & 7), NO_TEXT)
+    else if (cell & $30) == UNIQUE_ITEM
+        U type = cell & 7
+        collect_inventory_item(type)
+        if type == 7
+            show_message(@"YOU FOUND A LAMP", @"IT ILLUMINATES ROOMS", @"AROUND YOU")
+        else
+            show_message(@"YOU FOUND AN ARTEFACT", artefact_names()[type], NO_TEXT)
         collected = true
 
     if collected
@@ -446,7 +463,7 @@ fn activate_current_cell()
 
 fn pads_level()
     //Do not move or process another cell while the PPU is busy.
-    if action != ACT_NOTHING || message_line != 0
+    if action != ACT_NOTHING || inventory_dirty != 0 || message_line != 0
         return
     if process_cell
         process_current_cell()

@@ -29,6 +29,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Safe starting position in an empty cell on floor 1
 - Incremental floor and cell rendering during vblank
 - Gold, flare, artefact, and lamp pickups
+- Eight-bit artefact/lamp inventory with right-panel icons
 - Existing two-digit gold and flare HUD counters, capped at 99
 - Stair traversal, random warps, sinkholes, and flare/lamp illumination
 - Three-line English room/action messages, including numbered pickups
