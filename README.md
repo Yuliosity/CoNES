@@ -35,6 +35,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Stair traversal, random warps, sinkholes, and flare/lamp illumination
 - Three-line English room/action messages, including numbered pickups
 - Context-sensitive command labels for the current cell
+- Cell-specific map palettes with cached attribute updates
 
 ## Still to port
 
@@ -42,4 +43,3 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Books, vendors, orbs, and pools
 - Player stats, equipment, curses, and artefact effects
 - Title/intro/end screens, music, and sound effects
-- Cell-specific background palette attributes

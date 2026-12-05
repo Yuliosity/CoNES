@@ -25,6 +25,12 @@ fn load_nametable(CCC/bkg nametable)
     ppu_reset_addr($2000)
     for UU i = 0; i < 1024; i += 1
         {PPUDATA}(nametable{i})
+        if i >= 960
+            U x = U(i - 960) & 7
+            if x < 5
+                U y = U(i - 960) >> 3
+                if y < 5
+                    attribute_cache[U(y * 5) + x] = nametable{i}
 
 ct U ACT_NOTHING = 0
 ct U ACT_DRAW_CELL = 1
@@ -35,6 +41,10 @@ ct U NO_EMPTY_MAP_CELL = 216
 
 vars /level
     U[216] map
+    U[25] attribute_cache = U[25]()
+    U[25] attribute_buffer = U[25]()
+    U attribute_cursor = 0
+    Bool attributes_pending = false
     Bool visible_debug = false
     Bool process_cell = false
     Bool suppress_description = false
@@ -175,6 +185,60 @@ ct fn inventory_addr() UU[8]
     res[7] = $219C //Lamp
     return res
 
+//Physical PPU attribute rows contain eight bytes; our map uses five per row.
+ct fn attribute_addr() UU[25]
+    UU[25] res = UU[25]()
+    for U y = 0; y < 5; y += 1
+        for U x = 0; x < 5; x += 1
+            res[U(y * 5) + x] = $23C0 + UU(U(y * 8) + x)
+    return res
+
+//Map each attribute quadrant to its controlling cell. $FF means outside the map.
+ct fn attribute_cell() U[100]
+    U[100] res = U[100]()
+    for U y = 0; y < 5; y += 1
+        for U x = 0; x < 5; x += 1
+            for U quadrant = 0; quadrant < 4; quadrant += 1
+                U index = U((U(y * 5) + x) * 4) + quadrant
+                S cell_x = S(S(x) * 4 + S(quadrant & 1) * 2 - 2)
+                S cell_y = S(S(y) * 4 + S(quadrant >> 1) * 2 - 2)
+                res[index] = $FF
+                if cell_x >= 0 && cell_y >= 0
+                    res[index] = U(cell_x / 3) + U(U(cell_y / 3) * 6)
+    return res
+
+fn current_cell_palette(U cell) U
+    if (cell & MONSTER) && (player_z & 1)
+        return monster_palette()[8 + ((cell >> 3) & 7)]
+    return cell_palette()[cell & CELL_TYPE]
+
+fn compute_attribute(U index) U
+    U result = 0
+    for U quadrant = 0; quadrant < 4; quadrant += 1
+        U palette = 0
+        U cell_index = attribute_cell()[U(index * 4) + quadrant]
+        if cell_index != $FF
+            U cell = map[floor_offset()[player_z] + cell_index]
+            if (cell & CELL_KNOWN) || visible_debug
+                palette = current_cell_palette(cell & CELL_TYPE)
+            else
+                palette = 3
+        if quadrant == 0
+            result |= palette
+        else if quadrant == 1
+            result |= palette << 2
+        else if quadrant == 2
+            result |= palette << 4
+        else
+            result |= palette << 6
+    return result
+
+fn prepare_attributes()
+    for U i = 0; i < 25; i += 1
+        attribute_buffer[i] = compute_attribute(i)
+    attribute_cursor = 0
+    attributes_pending = true
+
 //OAM addresses for cells of a floor
 ct fn cell_addr() UU[36]
     UU[36] res
@@ -204,7 +268,20 @@ fn render_cell(UU addr, U tile)
         {PPUDATA}(tile + $10)
         {PPUDATA}(tile + $11)
     ppu_reset_scroll(0, 0) //HACK
-    //TODO: set attributes
+
+fn render_attributes()
+    U written = 0
+    while attribute_cursor < 25 && written < 8
+        U i = attribute_cursor
+        attribute_cursor += 1
+        if attribute_cache[i] != attribute_buffer[i]
+            ppu_reset_addr(attribute_addr()[i])
+            {PPUDATA}(attribute_buffer[i])
+            attribute_cache[i] = attribute_buffer[i]
+            written += 1
+    if attribute_cursor == 25
+        attributes_pending = false
+    ppu_reset_scroll(0, 0)
 
 fn draw_inventory_item()
     U bit = 1
@@ -240,7 +317,6 @@ fn render_floor()
     if !to_redraw
         draw_hud()
         action = ACT_NOTHING
-    //TODO: set attributes
 
 fn redraw()
 : +inline
@@ -249,6 +325,8 @@ fn redraw()
         show_current_cell()
     else if action == ACT_DRAW_FLOOR
         render_floor()
+    else if attributes_pending
+        render_attributes()
     else if inventory_dirty != 0
         draw_inventory_item()
     else if commands_dirty != 0
@@ -290,7 +368,7 @@ fn set_visible()
     map[player_cell_index()] |= CELL_KNOWN
 
 fn queue_draw_floor()
-: +inline
+    prepare_attributes()
     action = ACT_DRAW_FLOOR
     to_redraw = 36
 
@@ -309,6 +387,7 @@ fn queue_current_redraw()
         illuminate_lamp()
         queue_draw_floor()
     else
+        prepare_attributes()
         action = ACT_DRAW_CELL
 
 //Command labels follow the interface_text mapping in o_map/Draw_0.gml.
@@ -548,7 +627,7 @@ fn activate_current_cell()
 
 fn pads_level()
     //Do not move or process another cell while the PPU is busy.
-    if action != ACT_NOTHING || inventory_dirty != 0 || commands_dirty != 0 || message_line != 0
+    if action != ACT_NOTHING || attributes_pending || inventory_dirty != 0 || commands_dirty != 0 || message_line != 0
         return
     if process_cell
         process_current_cell()
@@ -644,6 +723,8 @@ mode main()
     while player_x >= 6
         player_x -= 6
         player_y += 1
+    set_visible()
+    prepare_attributes()
     show_current_cell()
     update_commands(EMPTY)
     describe_cell(EMPTY)
