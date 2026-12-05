@@ -14,6 +14,12 @@ fn load_nametable(CCC/bkg nametable)
 ct UU FLOOR_DIGIT_ADDR = $2000 + 3 * $20 + 29
 ct UU GOLD_COUNT_ADDR = $2218
 ct UU FLARE_COUNT_ADDR = $2278
+ct UU ENEMY_HP_ADDR = $22D1
+ct UU ENEMY_AP_ADDR = $22F1
+ct UU ENEMY_IQ_ADDR = $2311
+ct UU STRENGTH_ADDR = $22DA
+ct UU INTELLIGENCE_ADDR = $22FA
+ct UU DEXTERITY_ADDR = $231A
 
 fn draw_u2(UU addr, U value)
     U tens = 0
@@ -29,6 +35,19 @@ fn draw_hud()
     {PPUDATA}($30 + player_z + 1)
     draw_u2(GOLD_COUNT_ADDR, gold)
     draw_u2(FLARE_COUNT_ADDR, flares)
+    draw_u2(STRENGTH_ADDR, strength)
+    draw_u2(INTELLIGENCE_ADDR, intelligence)
+    draw_u2(DEXTERITY_ADDR, dexterity)
+
+    U cell = map[player_cell_index()] & CELL_TYPE
+    if cell == FINAL_BOSS || (cell & MONSTER)
+        draw_u2(ENEMY_HP_ADDR, cell_monster_hp(cell))
+        draw_u2(ENEMY_AP_ADDR, cell_monster_attack(cell))
+        draw_u2(ENEMY_IQ_ADDR, cell_monster_iq(cell))
+    else
+        draw_u2(ENEMY_HP_ADDR, 0)
+        draw_u2(ENEMY_AP_ADDR, 0)
+        draw_u2(ENEMY_IQ_ADDR, 0)
 
 //Inventory slots follow ConE1/objects/o_map/Draw_0.gml (one tile lower here).
 ct fn inventory_addr() UU[8]
@@ -179,7 +198,10 @@ fn render_floor()
 fn redraw()
 : +inline
     {PPUSTATUS}()
-    if action == ACT_DRAW_CELL
+    if action == ACT_DRAW_HUD
+        draw_hud()
+        action = ACT_NOTHING
+    else if action == ACT_DRAW_CELL
         show_current_cell()
     else if action == ACT_DRAW_FLOOR
         render_floor()

@@ -152,7 +152,7 @@ fn update_commands(U cell)
         set_commands(@"GAZE", @"FLARE")
     else if cell == VENDOR
         set_commands(@"TRADE", @"FLARE")
-    else if cell == COIN || cell == FLARE || (cell & $30) == UNIQUE_ITEM
+    else if cell == COIN || cell == FLARE || (cell & $70) == UNIQUE_ITEM
         set_commands(@"PICK UP", @"FLARE")
     else if cell == FINAL_BOSS || (cell & MONSTER)
         set_commands(@"FIGHT", @"CAST")
@@ -190,6 +190,25 @@ ct fn artefact_names() CCC/text[8]
         @"OPAL", @"PEARL", @"RUBY", @"DIAMOND",
         @"EMERALD", @"BLUE FIRE", @"GOLDSIGN", @"LAMP")
     return res
+
+fn cell_monster_type(U cell) U
+    if cell == FINAL_BOSS
+        return 16
+    return ((player_z & 1) << 3) | ((cell >> 3) & 7)
+
+fn cell_monster_hp(U cell) U
+    if cell == FINAL_BOSS
+        return (cell & $0F) + 1
+    return (cell & 7) + 1
+
+fn cell_monster_attack(U cell) U
+    U type = cell_monster_type(cell)
+    if type == 16
+        return 27
+    return 1 + (type >> 1) + U((player_z + 1) * 2)
+
+fn cell_monster_iq(U cell) U
+    return cell_monster_type(cell) << 1
 
 //Room descriptions use the English text from ConE1/objects/o_init/Alarm_0.gml.
 fn describe_cell(U cell)
@@ -230,6 +249,8 @@ fn process_current_cell()
     suppress_description = false
     U i = player_cell_index()
     U cell = map[i] & CELL_TYPE
+    if cell == FINAL_BOSS || (cell & MONSTER)
+        in_battle = true
 
     if cell == WARP
         player_x = randb(6)
@@ -264,7 +285,7 @@ fn process_current_cell()
             show_message(@"YOU FOUND 0 FLARES", NO_TEXT, NO_TEXT)
         show_message_number(TEXT_LINE1_ADDR + 10, amount)
         collected = true
-    else if (cell & $30) == UNIQUE_ITEM
+    else if (cell & $70) == UNIQUE_ITEM
         U type = cell & 7
         collect_inventory_item(type)
         if type == 7
@@ -350,6 +371,89 @@ fn open_chest()
         else
             show_message_number(TEXT_LINE2_ADDR + 16, amount)
 
+fn store_monster_hp(U i, U cell, U hp)
+    if cell & MONSTER
+        map[i] = CELL_KNOWN | (cell & $78) | ((hp - 1) & 7)
+    else
+        map[i] = CELL_KNOWN | $10 | ((hp - 1) & $0F)
+
+fn reduce_damage(U damage, U divisor) U
+    U result = 0
+    while damage >= divisor
+        damage -= divisor
+        result += 1
+    return result
+
+fn hurt_player(U damage)
+    if damage >= strength
+        strength = 0
+    else
+        strength -= damage
+
+fn player_attack(Bool spell)
+    U i = player_cell_index()
+    U cell = map[i] & CELL_TYPE
+    U hp = cell_monster_hp(cell)
+    U type = cell_monster_type(cell)
+    U accuracy = dexterity
+    if spell
+        accuracy = intelligence
+
+    U damage = 0
+    CCC/text line1
+    if randb(40) < accuracy
+        if spell
+            damage = 1 + (intelligence >> 2) + randb(6)
+            line1 = @"YOUR SPELL HITS"
+        else
+            damage = 1 + weapon + (strength >> 3) + randb(4)
+            line1 = @"YOU HIT A MONSTER"
+    else
+        if spell
+            line1 = @"YOUR SPELL FAILED"
+        else
+            line1 = @"YOU MISSED A MONSTER"
+
+    if damage >= hp && damage != 0
+        map[i] = CELL_KNOWN
+        in_battle = false
+        update_commands(EMPTY)
+        queue_current_redraw()
+
+        U reward = 1 + randb(type + 1)
+        add_gold(reward)
+        if type == 16
+            line1 = @"NIKOLAI WAS DEFEATED"
+        else
+            line1 = @"YOU DEFEATED A MONSTER"
+        if reward > 9
+            show_message(line1, @"YOU GET 00 GOLD", NO_TEXT)
+            show_message_number2(TEXT_LINE2_ADDR + 8, reward)
+        else
+            show_message(line1, @"YOU GET 0 GOLD", NO_TEXT)
+            show_message_number(TEXT_LINE2_ADDR + 8, reward)
+        return
+
+    if damage != 0
+        store_monster_hp(i, cell, hp - damage)
+
+    CCC/text line2 = @"IT MISSED YOU"
+    if randb(80) >= 40 + dexterity
+        U enemy_damage = randb(cell_monster_attack(cell))
+        enemy_damage = reduce_damage(enemy_damage, armor + 1)
+        if enemy_damage == 0
+            enemy_damage = 1
+        hurt_player(enemy_damage)
+        line2 = @"IT HITS YOU"
+
+    action = ACT_DRAW_HUD
+    if strength == 0
+        in_battle = false
+        game_over = true
+        show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
+    else
+        show_message(line1, line2, NO_TEXT)
+
 fn activate_current_cell()
     U cell = map[player_cell_index()] & CELL_TYPE
     if cell == STAIRS_UP
@@ -374,8 +478,17 @@ fn pads_level()
     if process_cell
         process_current_cell()
         return
+    if game_over
+        return
 
     U pressed = pads[0].pressed
+    if in_battle
+        if pressed & BUTTON_A
+            player_attack(false)
+        else if pressed & BUTTON_B
+            player_attack(true)
+        return
+
     if pressed & BUTTON_A
         if pads[0].held & BUTTON_SELECT
             //Debug: show/hide every cell.

@@ -25,8 +25,8 @@ This produces `cones.nes`, an NROM ROM.
 | Input | Action |
 | --- | --- |
 | D-pad | Move between cells; edges wrap around |
-| A | Use stairs |
-| B | Spend one flare to reveal all eight neighbouring cells |
+| A | Use stairs, open chests, or fight |
+| B | Spend a flare to reveal neighbours, or cast during battle |
 | Select + A | Debug: toggle visibility of the whole floor |
 | Select + Up/Down | Debug: change floor |
 
@@ -46,10 +46,10 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Three-line English room/action messages, including numbered pickups
 - Context-sensitive command labels for the current cell
 - Cell-specific map palettes with cached attribute updates
+- Turn-based monster and boss battles with player/enemy stat HUD
 
 ## Still to port
 
-- Monster encounters, combat, and the final-boss fight
 - Books, vendors, orbs, and pools
-- Player stats, equipment, curses, and artefact effects
+- Curses, advanced spells, and artefact effects
 - Title/intro/end screens, music, and sound effects
