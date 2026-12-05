@@ -91,7 +91,3 @@ ct fn floor_offset() U[6]
     for U i = 0; i < 6; i += 1
         res[i] = U(i * 36)
     return res
-
-//Get the palette index for a cell
-// fn get_palette(U cell) U
-//     ct U[10] res = U[10]()

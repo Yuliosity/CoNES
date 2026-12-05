@@ -1,0 +1,232 @@
+//Nametable, attribute, HUD, and sprite rendering.
+
+fn load_nametable(CCC/bkg nametable)
+    ppu_reset_addr($2000)
+    for UU i = 0; i < 1024; i += 1
+        {PPUDATA}(nametable{i})
+        if i >= 960
+            U x = U(i - 960) & 7
+            if x < 5
+                U y = U(i - 960) >> 3
+                if y < 5
+                    attribute_cache[U(y * 5) + x] = nametable{i}
+
+ct UU FLOOR_DIGIT_ADDR = $2000 + 3 * $20 + 29
+ct UU GOLD_COUNT_ADDR = $2218
+ct UU FLARE_COUNT_ADDR = $2278
+
+fn draw_u2(UU addr, U value)
+    U tens = 0
+    while value >= 10
+        value -= 10
+        tens += 1
+    ppu_reset_addr(addr)
+    {PPUDATA}($30 + tens)
+    {PPUDATA}($30 + value)
+
+fn draw_hud()
+    ppu_reset_addr(FLOOR_DIGIT_ADDR)
+    {PPUDATA}($30 + player_z + 1)
+    draw_u2(GOLD_COUNT_ADDR, gold)
+    draw_u2(FLARE_COUNT_ADDR, flares)
+
+//Inventory slots follow ConE1/objects/o_map/Draw_0.gml (one tile lower here).
+ct fn inventory_addr() UU[8]
+    UU[8] res = UU[8]()
+    res[0] = $20D6 //Opal
+    res[1] = $20D9 //Pearl
+    res[2] = $20DC //Ruby
+    res[3] = $2137 //Diamond
+    res[4] = $213B //Emerald
+    res[5] = $2196 //Blue fire
+    res[6] = $2199 //Goldsign
+    res[7] = $219C //Lamp
+    return res
+
+//Physical PPU attribute rows contain eight bytes; our map uses five per row.
+ct fn attribute_addr() UU[25]
+    UU[25] res = UU[25]()
+    for U y = 0; y < 5; y += 1
+        for U x = 0; x < 5; x += 1
+            res[U(y * 5) + x] = $23C0 + UU(U(y * 8) + x)
+    return res
+
+//Map each attribute quadrant to its controlling cell. $FF means outside the map.
+ct fn attribute_cell() U[100]
+    U[100] res = U[100]()
+    for U y = 0; y < 5; y += 1
+        for U x = 0; x < 5; x += 1
+            for U quadrant = 0; quadrant < 4; quadrant += 1
+                U index = U((U(y * 5) + x) * 4) + quadrant
+                S cell_x = S(S(x) * 4 + S(quadrant & 1) * 2 - 2)
+                S cell_y = S(S(y) * 4 + S(quadrant >> 1) * 2 - 2)
+                res[index] = $FF
+                if cell_x >= 0 && cell_y >= 0
+                    res[index] = U(cell_x / 3) + U(U(cell_y / 3) * 6)
+    return res
+
+fn current_cell_palette(U cell) U
+    if (cell & MONSTER) && (player_z & 1)
+        return monster_palette()[8 + ((cell >> 3) & 7)]
+    return cell_palette()[cell & CELL_TYPE]
+
+fn compute_attribute(U index) U
+    U result = 0
+    for U quadrant = 0; quadrant < 4; quadrant += 1
+        U palette = 0
+        U cell_index = attribute_cell()[U(index * 4) + quadrant]
+        if cell_index != $FF
+            U cell = map[floor_offset()[player_z] + cell_index]
+            if (cell & CELL_KNOWN) || visible_debug
+                palette = current_cell_palette(cell & CELL_TYPE)
+            else
+                palette = 3
+        if quadrant == 0
+            result |= palette
+        else if quadrant == 1
+            result |= palette << 2
+        else if quadrant == 2
+            result |= palette << 4
+        else
+            result |= palette << 6
+    return result
+
+fn prepare_attributes()
+    for U i = 0; i < 25; i += 1
+        attribute_buffer[i] = compute_attribute(i)
+    attribute_cursor = 0
+    attributes_pending = true
+
+//OAM addresses for cells of a floor
+ct fn cell_addr() UU[36]
+    UU[36] res
+    for U y = 0; y < 6; y += 1
+        for U x = 0; x < 6; x += 1
+            res[U(y * 6) + x] = $2000 + UU($20 * (TOP_TILE + U(3 * y))) + UU(LEFT_TILE + U(3 * x))
+    return res
+
+fn render_cell(UU addr, U tile)
+: +inline
+    if tile == 0
+        //Draw the top half
+        ppu_set_addr(addr)
+        {PPUDATA}(0)
+        {PPUDATA}(0)
+        //Draw the bottom half
+        ppu_set_addr(addr + $20)
+        {PPUDATA}(0)
+        {PPUDATA}(0)
+    else
+        //Draw the top half
+        ppu_set_addr(addr)
+        {PPUDATA}(tile)
+        {PPUDATA}(tile + 1)
+        //Draw the bottom half
+        ppu_reset_addr(addr + $20)
+        {PPUDATA}(tile + $10)
+        {PPUDATA}(tile + $11)
+    ppu_reset_scroll(0, 0) //HACK
+
+fn render_attributes()
+    U written = 0
+    while attribute_cursor < 25 && written < 8
+        U i = attribute_cursor
+        attribute_cursor += 1
+        if attribute_cache[i] != attribute_buffer[i]
+            ppu_reset_addr(attribute_addr()[i])
+            {PPUDATA}(attribute_buffer[i])
+            attribute_cache[i] = attribute_buffer[i]
+            written += 1
+    if attribute_cursor == 25
+        attributes_pending = false
+    ppu_reset_scroll(0, 0)
+
+fn draw_inventory_item()
+    U bit = 1
+    for U i = 0; i < 8; i += 1
+        if inventory_dirty & bit
+            inventory_dirty &= ~bit
+            render_cell(inventory_addr()[i], $40 | (i << 1))
+            return
+        bit <<= 1
+
+fn show_current_cell()
+    U i = U(player_y * 6) + player_x
+    UU addr = cell_addr()[i]
+    i += U(player_z * 36)
+    map[i] |= CELL_KNOWN
+    render_cell(addr, cell_tile()[map[i] & CELL_TYPE])
+    draw_hud()
+    action = ACT_NOTHING
+
+fn render_floor()
+    I.map cell = I.map(floor_offset()[player_z])
+    if visible_debug
+        for U i = 0; i < 6; i += 1
+            to_redraw -= 1
+            render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & CELL_TYPE])
+    else
+        for U i = 0; i < 6; i += 1
+            to_redraw -= 1
+            if (cell[to_redraw] & CELL_KNOWN)
+                render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & CELL_TYPE])
+            else //Hidden cell
+                render_cell(cell_addr()[to_redraw], $2E)
+    if !to_redraw
+        draw_hud()
+        action = ACT_NOTHING
+
+fn redraw()
+: +inline
+    {PPUSTATUS}()
+    if action == ACT_DRAW_CELL
+        show_current_cell()
+    else if action == ACT_DRAW_FLOOR
+        render_floor()
+    else if attributes_pending
+        render_attributes()
+    else if inventory_dirty != 0
+        draw_inventory_item()
+    else if commands_dirty != 0
+        render_commands()
+    else if message_line != 0
+        render_text()
+
+fn set_player_x()
+    U scr_x = TOP_SCREEN + U(player_x * 24)
+    set_oam_x(0, scr_x)
+    set_oam_x(4, scr_x + 8)
+    set_oam_x(8, scr_x)
+    set_oam_x(12, scr_x + 8)
+
+fn set_player_y()
+    U scr_y = LEFT_SCREEN + U(player_y * 24)
+    set_oam_y(0, scr_y)
+    set_oam_y(4, scr_y)
+    set_oam_y(8, scr_y + 8)
+    set_oam_y(12, scr_y + 8)
+
+fn set_oam_pa(I.oam index, U p, U a)
+: +inline
+    oam{OAM_P + UU(index)} = p
+    oam{OAM_A + UU(index)} = a
+
+fn set_equipment_sprite(I.oam index, U x, U y, U tile, U attributes)
+: +inline
+    set_oam_pa(index, tile, attributes)
+    set_oam_x(index, x)
+    set_oam_y(index, y)
+
+fn set_equipment_metatile(I.oam index, U x, U y, U tile, U attributes)
+: +inline
+    set_equipment_sprite(index, x, y, tile, attributes)
+    set_equipment_sprite(index + 4, x + 8, y, tile + 1, attributes)
+    set_equipment_sprite(index + 8, x, y + 8, tile + $10, attributes)
+    set_equipment_sprite(index + 12, x + 8, y + 8, tile + $11, attributes)
+
+fn set_equipment_sprites()
+    ct U[4] weapon_palettes = U[4](1, 2, 3, 1)
+    ct U[4] armor_palettes = U[4](1, 2, 3, 3)
+    set_equipment_metatile(212, 216, 120, $20 + (weapon << 1), weapon_palettes[weapon])
+    set_equipment_metatile(228, 216, 144, $28 + (armor << 1), armor_palettes[armor])
+

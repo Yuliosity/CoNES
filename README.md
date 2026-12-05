@@ -10,6 +10,16 @@ A NES port of [Castle of No Escape](https://store.steampowered.com/app/635060/Ca
 
 This produces `cones.nes`, an NROM ROM.
 
+## Source layout
+
+- `src/main.fab`: startup, NMI handler, and shared game state
+- `src/game.fab`: map generation, exploration, inventory, and actions
+- `src/render.fab`: nametable, attribute, HUD, and sprite rendering
+- `src/text.fab`: message and command text rendering
+- `src/cells.fab`: packed-cell definitions and lookup tables
+- `lib/`: generic NES hardware and RNG helpers, taken from the NESFab standard library
+- `assets/`: graphics, nametable, and audio assets
+
 ## Controls
 
 | Input | Action |
