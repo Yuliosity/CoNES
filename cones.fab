@@ -49,6 +49,8 @@ vars /player
     U gold = 0
     U flares = 0
     U artefacts = 0 //Bits 0-6: artefacts; bit 7: lamp.
+    U weapon = 0
+    U armor = 0
     //U player_hp = 10
 
 //Return an empty cell on a floor, or NO_EMPTY_CELL if the floor is full.
@@ -477,6 +479,56 @@ fn use_flare()
     reveal_cell(right, down)
     queue_draw_floor()
 
+fn open_chest()
+    U i = player_cell_index()
+    map[i] = CELL_KNOWN
+    queue_current_redraw()
+
+    U outcome = randb(7)
+    U amount = 0
+    Bool wide_number = false
+    CCC/text line2 = NO_TEXT
+
+    if outcome == 0
+        //Explosion damage will be added with player stats.
+        line2 = @"IT EXPLODES"
+    else if outcome == 1
+        if weapon < 3
+            weapon += 1
+            set_equipment_sprites()
+            line2 = @"YOU FIND A BETTER WEAPON"
+        else
+            amount = 10 + randb(11)
+            add_gold(amount)
+            line2 = @"INSIDE YOU FIND 00 GOLD"
+            wide_number = true
+    else if outcome == 2
+        if armor < 3
+            armor += 1
+            set_equipment_sprites()
+            line2 = @"YOU FIND A BETTER ARMOUR"
+        else
+            amount = 10 + randb(11)
+            add_gold(amount)
+            line2 = @"INSIDE YOU FIND 00 GOLD"
+            wide_number = true
+    else if outcome == 3
+        //Curse effects will be added with the curse system.
+        line2 = @"THIS CHEST IS CURSED"
+    else if outcome == 4
+        amount = 1 + randb(6)
+        add_gold(amount)
+        line2 = @"INSIDE YOU FIND 0 GOLD"
+    else
+        line2 = @"IT IS EMPTY"
+
+    show_message(@"YOU OPEN THE ANCIENT CHEST", line2, NO_TEXT)
+    if amount != 0
+        if wide_number
+            show_message_number2(TEXT_LINE2_ADDR + 16, amount)
+        else
+            show_message_number(TEXT_LINE2_ADDR + 16, amount)
+
 fn activate_current_cell()
     U cell = map[player_cell_index()] & CELL_TYPE
     if cell == STAIRS_UP
@@ -489,6 +541,8 @@ fn activate_current_cell()
         visit_new_floor()
         suppress_description = true
         show_message(@"YOU WENT DOWNSTAIRS", NO_TEXT, NO_TEXT)
+    else if cell == CHEST
+        open_chest()
     else
         show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
 
@@ -549,6 +603,25 @@ fn set_oam_pa(I.oam index, U p, U a)
     oam{OAM_P + UU(index)} = p
     oam{OAM_A + UU(index)} = a
 
+fn set_equipment_sprite(I.oam index, U x, U y, U tile, U attributes)
+: +inline
+    set_oam_pa(index, tile, attributes)
+    set_oam_x(index, x)
+    set_oam_y(index, y)
+
+fn set_equipment_metatile(I.oam index, U x, U y, U tile, U attributes)
+: +inline
+    set_equipment_sprite(index, x, y, tile, attributes)
+    set_equipment_sprite(index + 4, x + 8, y, tile + 1, attributes)
+    set_equipment_sprite(index + 8, x, y + 8, tile + $10, attributes)
+    set_equipment_sprite(index + 12, x + 8, y + 8, tile + $11, attributes)
+
+fn set_equipment_sprites()
+    ct U[4] weapon_palettes = U[4](1, 2, 3, 1)
+    ct U[4] armor_palettes = U[4](1, 2, 3, 3)
+    set_equipment_metatile(212, 216, 120, $20 + (weapon << 1), weapon_palettes[weapon])
+    set_equipment_metatile(228, 216, 144, $28 + (armor << 1), armor_palettes[armor])
+
 mode main() 
 : nmi main_nmi
     {PPUCTRL}(0)
@@ -590,6 +663,7 @@ mode main()
             spr = push_oam(spr, x, y, $11, 3)
             hide_oam(spr)
 
+    set_equipment_sprites()
     {PPUCTRL}(PPUCTRL_NMI_ON)
 
     while true

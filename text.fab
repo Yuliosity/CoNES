@@ -23,6 +23,7 @@ vars /messages
     U message_offset = 0
     UU message_number_addr = 0
     U message_number = 0
+    Bool message_number_wide = false
 
 vars /commands
     CCC/text command_text1 = NO_TEXT
@@ -47,10 +48,17 @@ fn show_message(CCC/text line1, CCC/text line2, CCC/text line3)
     message_line = 1
     message_offset = 0
     message_number_addr = 0
+    message_number_wide = false
 
 fn show_message_number(UU addr, U value)
     message_number_addr = addr
     message_number = value
+    message_number_wide = false
+
+fn show_message_number2(UU addr, U value)
+    message_number_addr = addr
+    message_number = value
+    message_number_wide = true
 
 fn set_commands(CCC/text command1, CCC/text command2)
     command_text1 = command1
@@ -113,7 +121,16 @@ fn render_text()
     draw_text(addr, text, message_offset, count, new_length)
     if message_number_addr >= addr && message_number_addr < addr + UU(count)
         ppu_reset_addr(message_number_addr)
-        {PPUDATA}($20 + message_number)
+        if message_number_wide
+            U ones = message_number
+            U tens = 0
+            while ones >= 10
+                ones -= 10
+                tens += 1
+            {PPUDATA}($20 + tens)
+            {PPUDATA}($20 + ones)
+        else
+            {PPUDATA}($20 + message_number)
 
     message_offset += count
     if message_offset >= target_length

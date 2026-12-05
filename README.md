@@ -30,6 +30,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Incremental floor and cell rendering during vblank
 - Gold, flare, artefact, and lamp pickups
 - Eight-bit artefact/lamp inventory with right-panel icons
+- Chest opening and four-level weapon/armour equipment sprites
 - Existing two-digit gold and flare HUD counters, capped at 99
 - Stair traversal, random warps, sinkholes, and flare/lamp illumination
 - Three-line English room/action messages, including numbered pickups
@@ -38,7 +39,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 ## Still to port
 
 - Monster encounters, combat, and the final-boss fight
-- Chests, books, vendors, orbs, and pools
+- Books, vendors, orbs, and pools
 - Player stats, equipment, curses, and artefact effects
 - Title/intro/end screens, music, and sound effects
 - Cell-specific background palette attributes
