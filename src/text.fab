@@ -86,7 +86,6 @@ fn render_commands()
     else if commands_dirty & 2
         draw_command(COMMAND2_ADDR, command_text2)
         commands_dirty -= 2
-    ppu_reset_scroll(0, 0)
 
 //Write only new text and any obsolete tail from the previous message.
 fn draw_text(UU addr, CCC/text text, U offset, U count, U new_length)
@@ -139,4 +138,3 @@ fn render_text()
         message_line += 1
         if message_line > 3
             message_line = 0
-    ppu_reset_scroll(0, 0)

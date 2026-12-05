@@ -144,11 +144,10 @@ fn render_cell(UU addr, U tile)
         ppu_reset_addr(addr + $20)
         {PPUDATA}(tile + $10)
         {PPUDATA}(tile + $11)
-    ppu_reset_scroll(0, 0) //HACK
 
 fn render_attributes()
     U written = 0
-    while attribute_cursor < 25 && written < 8
+    while attribute_cursor < 25 && written < 4
         U i = attribute_cursor
         attribute_cursor += 1
         if attribute_cache[i] != attribute_buffer[i]
@@ -158,7 +157,6 @@ fn render_attributes()
             written += 1
     if attribute_cursor == 25
         attributes_pending = false
-    ppu_reset_scroll(0, 0)
 
 fn draw_inventory_item()
     U bit = 1
