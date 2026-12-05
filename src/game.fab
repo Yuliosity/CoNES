@@ -191,6 +191,15 @@ ct fn artefact_names() CCC/text[8]
         @"EMERALD", @"BLUE FIRE", @"GOLDSIGN", @"LAMP")
     return res
 
+//Monster names from ConE1/objects/o_init/Alarm_0.gml, indexed by full type.
+ct fn monster_names() CCC/text[17]
+    CCC/text[17] res = CCC/text[17](
+        @"GOBLIN", @"IMP", @"SKELETON", @"RAT",
+        @"SNAKE", @"GREMLIN", @"KOBOLD", @"ZOMBIE",
+        @"DRIDER", @"HYDRAL", @"ORC", @"VAMPIRE",
+        @"CHIMERA", @"OGRE", @"ENCHARMOR", @"DRAGON", @"NIKOLAI")
+    return res
+
 fn cell_monster_type(U cell) U
     if cell == FINAL_BOSS
         return 16
@@ -228,10 +237,8 @@ fn describe_cell(U cell)
         show_message(@"YOU FOUND A CRYSTAL ORB", NO_TEXT, NO_TEXT)
     else if cell == VENDOR
         show_message(@"YOU ENCOUNTER A VENDOR", NO_TEXT, NO_TEXT)
-    else if cell == FINAL_BOSS
-        show_message(@"YOU ENCOUNTER NIKOLAI", @"IT LOOKS AGGRESSIVE", NO_TEXT)
-    else if cell & MONSTER
-        show_message(@"YOU ENCOUNTER", @"A MONSTER", @"IT LOOKS AGGRESSIVE")
+    else if cell == FINAL_BOSS || (cell & MONSTER)
+        show_message(@"YOU ENCOUNTER", monster_names()[cell_monster_type(cell)], @"IT LOOKS AGGRESSIVE")
     else
         show_message(@"???", NO_TEXT, NO_TEXT)
 

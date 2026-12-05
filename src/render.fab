@@ -167,12 +167,18 @@ fn draw_inventory_item()
             return
         bit <<= 1
 
+fn current_cell_tile(U cell) U
+    U tile = cell_tile()[cell & CELL_TYPE]
+    if (cell & MONSTER) && (player_z & 1)
+        tile += $20 //Upper eight monsters follow the first eight in CHR.
+    return tile
+
 fn show_current_cell()
     U i = U(player_y * 6) + player_x
     UU addr = cell_addr()[i]
     i += U(player_z * 36)
     map[i] |= CELL_KNOWN
-    render_cell(addr, cell_tile()[map[i] & CELL_TYPE])
+    render_cell(addr, current_cell_tile(map[i] & CELL_TYPE))
     draw_hud()
     action = ACT_NOTHING
 
@@ -181,12 +187,12 @@ fn render_floor()
     if visible_debug
         for U i = 0; i < 6; i += 1
             to_redraw -= 1
-            render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & CELL_TYPE])
+            render_cell(cell_addr()[to_redraw], current_cell_tile(cell[to_redraw] & CELL_TYPE))
     else
         for U i = 0; i < 6; i += 1
             to_redraw -= 1
             if (cell[to_redraw] & CELL_KNOWN)
-                render_cell(cell_addr()[to_redraw], cell_tile()[cell[to_redraw] & CELL_TYPE])
+                render_cell(cell_addr()[to_redraw], current_cell_tile(cell[to_redraw] & CELL_TYPE))
             else //Hidden cell
                 render_cell(cell_addr()[to_redraw], $2E)
     if !to_redraw

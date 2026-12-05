@@ -13,6 +13,8 @@ for test in \
     tests/attributes-movement.lua \
     tests/cell-3-2.lua \
     tests/monsters.lua \
+    tests/monster-names.lua \
+    tests/monster-tiles.lua \
     tests/commands.lua \
     tests/equipment.lua \
     tests/battle.lua \
