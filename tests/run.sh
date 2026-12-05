@@ -1,0 +1,24 @@
+#!/bin/sh
+set -euo pipefail
+
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+NESFAB=${NESFAB:-nesfab}
+MESEN=${MESEN:-mesen}
+
+cd "$ROOT"
+"$NESFAB" -W --mlb cones.mlb cones.cfg
+
+for test in \
+    tests/attributes.lua \
+    tests/attributes-movement.lua \
+    tests/cell-3-2.lua \
+    tests/monsters.lua \
+    tests/commands.lua \
+    tests/equipment.lua \
+    tests/battle.lua \
+    tests/vblank.lua
+do
+    "$MESEN" --testRunner --timeout=30 --noVideo --noAudio --noInput \
+        --enableStdout --doNotSaveSettings "$ROOT/$test" "$ROOT/cones.nes" |
+        grep -E '^(PASS|FAIL|RESULT|VISIBLE|LAMP)'
+done

@@ -5,7 +5,7 @@ A NES port of [Castle of No Escape](https://store.steampowered.com/app/635060/Ca
 ## Build
 
 ```sh
-~/Projects/nesfab/nesfab cones.cfg
+nesfab cones.cfg
 ```
 
 This produces `cones.nes`, an NROM ROM.
@@ -19,6 +19,14 @@ This produces `cones.nes`, an NROM ROM.
 - `src/cells.fab`: packed-cell definitions and lookup tables
 - `lib/`: generic NES hardware and RNG helpers, taken from the NESFab standard library
 - `assets/`: graphics, nametable, and audio assets
+
+## Tests
+
+```sh
+tests/run.sh
+```
+
+The runner builds `cones.nes` and `cones.mlb`, then runs the Mesen Lua tests sequentially. Both `nesfab` and `mesen` must be available in `PATH`. Tests resolve RAM addresses from labels rather than hard-coded addresses. Override `NESFAB` or `MESEN` only if you need a custom command.
 
 ## Controls
 

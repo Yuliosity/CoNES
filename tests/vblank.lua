@@ -1,0 +1,66 @@
+local frame = 0
+local pulse = 0
+local held = {}
+local monitor = false
+local visible_writes = 0
+local latest_scanline = -1
+local function label(name)
+    return emu.getLabelAddress(name .. "@0").address
+end
+local MAP = label("map")
+local X = label("player_x")
+local Y = label("player_y")
+local Z = label("player_z")
+local ARTEFACTS = label("artefacts")
+local ACTION = label("action")
+local TO_REDRAW = label("to_redraw")
+local ATTR_CURSOR = label("attribute_cursor")
+
+local function press_right()
+    held = { right = true }
+    pulse = 2
+end
+
+emu.addMemoryCallback(function(address, value)
+    if monitor and (address == 0x2005 or address == 0x2007) then
+        local state = emu.getState()
+        local scanline = state["ppu.scanline"]
+        if scanline < 240 then
+            visible_writes = visible_writes + 1
+            if scanline > latest_scanline then latest_scanline = scanline end
+            if visible_writes <= 12 then
+                print(string.format("VISIBLE write=%04X scanline=%d cycle=%d action=%d left=%d attr=%d", address, scanline, state["ppu.cycle"], emu.read(ACTION, emu.memType.nesDebug), emu.read(TO_REDRAW, emu.memType.nesDebug), emu.read(ATTR_CURSOR, emu.memType.nesDebug)))
+            end
+        end
+    end
+end, emu.callbackType.write, 0x2000, 0x2007)
+
+emu.addEventCallback(function()
+    if pulse > 0 then
+        emu.setInput(held, 0)
+        pulse = pulse - 1
+        if pulse == 0 then held = {} end
+    else
+        emu.setInput({ right = false }, 0)
+    end
+end, emu.eventType.inputPolled)
+
+emu.addEventCallback(function()
+    frame = frame + 1
+    if frame == 120 then
+        local x = emu.read(X, emu.memType.nesDebug)
+        local y = emu.read(Y, emu.memType.nesDebug)
+        local z = emu.read(Z, emu.memType.nesDebug)
+        emu.write(MAP + z * 36 + y * 6 + ((x + 1) % 6), 0xB7, emu.memType.nesMemory)
+        press_right()
+    elseif frame == 150 then
+        print("LAMP flags=" .. string.format("%02X", emu.read(ARTEFACTS, emu.memType.nesDebug)))
+        monitor = true
+        press_right()
+    elseif frame == 180 then
+        press_right()
+    elseif frame == 210 then
+        print(string.format("RESULT visible_writes=%d latest_scanline=%d", visible_writes, latest_scanline))
+        emu.stop(visible_writes)
+    end
+end, emu.eventType.endFrame)
