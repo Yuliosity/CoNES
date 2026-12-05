@@ -9,6 +9,9 @@ ct UU TEXT_LINE1_ADDR = $2000 + 26 * $20 + 2
 ct UU TEXT_LINE2_ADDR = $2000 + 27 * $20 + 2
 ct UU TEXT_LINE3_ADDR = $2000 + 28 * $20 + 2
 ct U TEXT_CHUNK_SIZE = 16
+ct UU COMMAND1_ADDR = $22C4
+ct UU COMMAND2_ADDR = $22E4
+ct U COMMAND_WIDTH = 8
 
 vars /messages
     CCC/text message_text1 = NO_TEXT
@@ -20,6 +23,11 @@ vars /messages
     U message_offset = 0
     UU message_number_addr = 0
     U message_number = 0
+
+vars /commands
+    CCC/text command_text1 = NO_TEXT
+    CCC/text command_text2 = NO_TEXT
+    U commands_dirty = 0
 
 fn text_length(CCC/text text) U
     U length = 0
@@ -43,6 +51,34 @@ fn show_message(CCC/text line1, CCC/text line2, CCC/text line3)
 fn show_message_number(UU addr, U value)
     message_number_addr = addr
     message_number = value
+
+fn set_commands(CCC/text command1, CCC/text command2)
+    command_text1 = command1
+    command_text2 = command2
+    commands_dirty = 3
+
+//Commands occupy at most eight tiles, including blank space to erase old text.
+fn draw_command(UU addr, CCC/text text)
+    ppu_reset_addr(addr)
+    Bool ended = false
+    for UU i = 0; i < COMMAND_WIDTH; i += 1
+        U c = 0
+        if !ended
+            c = text{i}
+            if c == charmap.sentinel
+                ended = true
+                c = 0
+        {PPUDATA}(c)
+
+//Update one eight-tile command row per vblank.
+fn render_commands()
+    if commands_dirty & 1
+        draw_command(COMMAND1_ADDR, command_text1)
+        commands_dirty -= 1
+    else if commands_dirty & 2
+        draw_command(COMMAND2_ADDR, command_text2)
+        commands_dirty -= 2
+    ppu_reset_scroll(0, 0)
 
 //Write only new text and any obsolete tail from the previous message.
 fn draw_text(UU addr, CCC/text text, U offset, U count, U new_length)

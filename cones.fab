@@ -249,6 +249,8 @@ fn redraw()
         render_floor()
     else if inventory_dirty != 0
         draw_inventory_item()
+    else if commands_dirty != 0
+        render_commands()
     else if message_line != 0
         render_text()
 
@@ -307,12 +309,41 @@ fn queue_current_redraw()
     else
         action = ACT_DRAW_CELL
 
+//Command labels follow the interface_text mapping in o_map/Draw_0.gml.
+fn update_commands(U cell)
+    if cell == STAIRS_DOWN
+        set_commands(@"GO DOWN", @"FLARE")
+    else if cell == STAIRS_UP
+        set_commands(@"GO UP", @"FLARE")
+    else if cell == CHEST
+        set_commands(@"OPEN", @"FLARE")
+    else if cell == BOOK
+        set_commands(@"READ", @"FLARE")
+    else if cell == SINKHOLE
+        set_commands(@"FALLING", @"FLARE")
+    else if cell == POOL
+        set_commands(@"DRINK", @"FLARE")
+    else if cell == WARP
+        set_commands(@"WARPING", @"FLARE")
+    else if cell == ORB
+        set_commands(@"GAZE", @"FLARE")
+    else if cell == VENDOR
+        set_commands(@"TRADE", @"FLARE")
+    else if cell == COIN || cell == FLARE || (cell & $30) == UNIQUE_ITEM
+        set_commands(@"PICK UP", @"FLARE")
+    else if cell == FINAL_BOSS || (cell & MONSTER)
+        set_commands(@"FIGHT", @"CAST")
+    else
+        set_commands(NO_TEXT, @"FLARE")
+
 fn visit_current_cell()
+    update_commands(map[player_cell_index()] & CELL_TYPE)
     set_visible()
     process_cell = true
     queue_current_redraw()
 
 fn visit_new_floor()
+    update_commands(map[player_cell_index()] & CELL_TYPE)
     set_visible()
     process_cell = true
     if artefacts & $80
@@ -463,7 +494,7 @@ fn activate_current_cell()
 
 fn pads_level()
     //Do not move or process another cell while the PPU is busy.
-    if action != ACT_NOTHING || inventory_dirty != 0 || message_line != 0
+    if action != ACT_NOTHING || inventory_dirty != 0 || commands_dirty != 0 || message_line != 0
         return
     if process_cell
         process_current_cell()
@@ -541,6 +572,7 @@ mode main()
         player_x -= 6
         player_y += 1
     show_current_cell()
+    update_commands(EMPTY)
     describe_cell(EMPTY)
 
     //Set the player sprite
