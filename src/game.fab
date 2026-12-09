@@ -378,6 +378,41 @@ fn open_chest()
         else
             show_message_number(TEXT_LINE2_ADDR + 16, amount)
 
+fn add_stat(U value, U amount) U
+    //The champion's maximum STR/INT/DEX is 40.
+    value += amount
+    if value > 40
+        value = 40
+    return value
+
+fn read_book()
+    U i = player_cell_index()
+    map[i] = CELL_KNOWN
+    queue_current_redraw()
+
+    U outcome = randb(7)
+    CCC/text line2 = NO_TEXT
+    CCC/text line3 = NO_TEXT
+    if outcome == 0
+        strength = add_stat(strength, 5 + randb(6))
+        line2 = @"MANUAL OF STRENGTH"
+        line3 = @"STRENGTH INCREASED"
+    else if outcome == 1
+        intelligence = add_stat(intelligence, 5 + randb(6))
+        line2 = @"MANUAL OF INTELLIGENCE"
+        line3 = @"INTELLIGENCE INCREASED"
+    else if outcome == 2
+        dexterity = add_stat(dexterity, 5 + randb(6))
+        line2 = @"MANUAL OF DEXTERITY"
+        line3 = @"DEXTERITY INCREASED"
+    else if outcome == 3
+        //Curses and the forgetful map reset will be added with the curse system.
+        line2 = @"THIS BOOK IS CURSED"
+    else
+        line2 = @"IT IS SOME USELESS POETRY"
+
+    show_message(@"YOU READ THE BOOK", line2, line3)
+
 fn store_monster_hp(U i, U cell, U hp)
     if cell & MONSTER
         map[i] = CELL_KNOWN | (cell & $78) | ((hp - 1) & 7)
@@ -475,6 +510,8 @@ fn activate_current_cell()
         show_message(@"YOU WENT DOWNSTAIRS", NO_TEXT, NO_TEXT)
     else if cell == CHEST
         open_chest()
+    else if cell == BOOK
+        read_book()
     else
         show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
 

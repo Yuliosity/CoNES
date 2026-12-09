@@ -33,7 +33,7 @@ The runner builds `cones.nes` and `cones.mlb`, then runs the Mesen Lua tests seq
 | Input | Action |
 | --- | --- |
 | D-pad | Move between cells; edges wrap around |
-| A | Use stairs, open chests, or fight |
+| A | Use stairs, open chests, read books, or fight |
 | B | Spend a flare to reveal neighbours, or cast during battle |
 | Select + A | Debug: toggle visibility of the whole floor |
 | Select + Up/Down | Debug: change floor |
@@ -49,6 +49,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Gold, flare, artefact, and lamp pickups
 - Eight-bit artefact/lamp inventory with right-panel icons
 - Chest opening and four-level weapon/armour equipment sprites
+- Books with stat increases, useless poetry, and curse messages
 - Existing two-digit gold and flare HUD counters, capped at 99
 - Stair traversal, random warps, sinkholes, and flare/lamp illumination
 - Three-line English room/action messages, including numbered pickups
@@ -59,6 +60,6 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 
 ## Still to port
 
-- Books, vendors, orbs, and pools
+- Vendors, orbs, and pools
 - Curses, advanced spells, and artefact effects
 - Title/intro/end screens, music, and sound effects

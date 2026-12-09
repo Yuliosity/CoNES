@@ -16,6 +16,7 @@ for test in \
     tests/monster-names.lua \
     tests/monster-tiles.lua \
     tests/commands.lua \
+    tests/books.lua \
     tests/equipment.lua \
     tests/battle.lua \
     tests/vblank.lua
