@@ -17,6 +17,7 @@ for test in \
     tests/monster-tiles.lua \
     tests/commands.lua \
     tests/books.lua \
+    tests/vendors.lua \
     tests/equipment.lua \
     tests/battle.lua \
     tests/vblank.lua

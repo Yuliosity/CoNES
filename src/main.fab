@@ -58,6 +58,8 @@ vars /player
     U dexterity = 20
     Bool in_battle = false
     Bool game_over = false
+    Bool in_shop = false
+    U shop_selection = 0
 
 nmi main_nmi()
     redraw()

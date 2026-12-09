@@ -413,6 +413,61 @@ fn read_book()
 
     show_message(@"YOU READ THE BOOK", line2, line3)
 
+fn shop_stat_name() CCC/text
+    if shop_selection == 1
+        return @"INTELLIGENCE"
+    else if shop_selection == 2
+        return @"DEXTERITY"
+    return @"STRENGTH"
+
+fn shop_increased_text() CCC/text
+    if shop_selection == 1
+        return @"INTELLIGENCE INCREASED"
+    else if shop_selection == 2
+        return @"DEXTERITY INCREASED"
+    return @"STRENGTH INCREASED"
+
+fn show_shop_menu()
+    show_message(@"POTION 3 PTS 10 GOLD", shop_stat_name(), @"A BUY B LEAVE")
+
+fn open_vendor()
+    if gold < 10
+        show_message(@"SORRY", @"YOU ARE TOO POOR", NO_TEXT)
+        return
+    in_shop = true
+    shop_selection = 0
+    set_commands(@"BUY", @"LEAVE")
+    show_shop_menu()
+
+fn buy_potion()
+    if gold < 10
+        show_message(@"SORRY", @"YOU ARE TOO POOR", NO_TEXT)
+        return
+
+    U value = strength
+    if shop_selection == 1
+        value = intelligence
+    else if shop_selection == 2
+        value = dexterity
+    if value >= 40
+        show_message(@"THIS STAT IS FULL", shop_stat_name(), NO_TEXT)
+        return
+
+    gold -= 10
+    if shop_selection == 0
+        strength = add_stat(strength, 3)
+    else if shop_selection == 1
+        intelligence = add_stat(intelligence, 3)
+    else
+        dexterity = add_stat(dexterity, 3)
+    action = ACT_DRAW_HUD
+    show_message(@"YOU BOUGHT A POTION", shop_increased_text(), NO_TEXT)
+
+fn leave_shop()
+    in_shop = false
+    update_commands(VENDOR)
+    describe_cell(VENDOR)
+
 fn store_monster_hp(U i, U cell, U hp)
     if cell & MONSTER
         map[i] = CELL_KNOWN | (cell & $78) | ((hp - 1) & 7)
@@ -512,6 +567,8 @@ fn activate_current_cell()
         open_chest()
     else if cell == BOOK
         read_book()
+    else if cell == VENDOR
+        open_vendor()
     else
         show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
 
@@ -526,6 +583,24 @@ fn pads_level()
         return
 
     U pressed = pads[0].pressed
+    if in_shop
+        if pressed & BUTTON_A
+            buy_potion()
+        else if pressed & BUTTON_B
+            leave_shop()
+        else if pressed & BUTTON_RIGHT || pressed & BUTTON_DOWN
+            shop_selection += 1
+            if shop_selection > 2
+                shop_selection = 0
+            show_shop_menu()
+        else if pressed & BUTTON_LEFT || pressed & BUTTON_UP
+            if shop_selection == 0
+                shop_selection = 2
+            else
+                shop_selection -= 1
+            show_shop_menu()
+        return
+
     if in_battle
         if pressed & BUTTON_A
             player_attack(false)
