@@ -18,6 +18,7 @@ for test in \
     tests/commands.lua \
     tests/books.lua \
     tests/vendors.lua \
+    tests/pools.lua \
     tests/equipment.lua \
     tests/battle.lua \
     tests/vblank.lua

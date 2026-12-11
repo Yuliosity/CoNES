@@ -385,6 +385,11 @@ fn add_stat(U value, U amount) U
         value = 40
     return value
 
+fn subtract_stat(U value, U amount) U
+    if amount >= value
+        return 0
+    return value - amount
+
 fn read_book()
     U i = player_cell_index()
     map[i] = CELL_KNOWN
@@ -412,6 +417,37 @@ fn read_book()
         line2 = @"IT IS SOME USELESS POETRY"
 
     show_message(@"YOU READ THE BOOK", line2, line3)
+
+fn drink_pool()
+    U outcome = randb(6)
+    U amount = 1 + randb(5)
+    CCC/text feeling
+    if outcome == 0
+        strength = add_stat(strength, amount)
+        feeling = @"YOU FEEL STRONGER"
+    else if outcome == 1
+        strength = subtract_stat(strength, amount)
+        feeling = @"YOU FEEL WEAKER"
+    else if outcome == 2
+        intelligence = add_stat(intelligence, amount)
+        feeling = @"YOU FEEL SMARTER"
+    else if outcome == 3
+        intelligence = subtract_stat(intelligence, amount)
+        feeling = @"YOU FEEL DUMBER"
+    else if outcome == 4
+        dexterity = add_stat(dexterity, amount)
+        feeling = @"YOU FEEL NIMBLER"
+    else
+        dexterity = subtract_stat(dexterity, amount)
+        feeling = @"YOU FEEL CLUMSIER"
+
+    action = ACT_DRAW_HUD
+    if strength == 0 || intelligence == 0 || dexterity == 0
+        in_battle = false
+        game_over = true
+        show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
+    else
+        show_message(@"YOU DRINK FROM THE POOL", feeling, NO_TEXT)
 
 fn shop_stat_name() CCC/text
     if shop_selection == 1
@@ -482,10 +518,7 @@ fn reduce_damage(U damage, U divisor) U
     return result
 
 fn hurt_player(U damage)
-    if damage >= strength
-        strength = 0
-    else
-        strength -= damage
+    strength = subtract_stat(strength, damage)
 
 fn player_attack(Bool spell)
     U i = player_cell_index()
@@ -569,6 +602,8 @@ fn activate_current_cell()
         read_book()
     else if cell == VENDOR
         open_vendor()
+    else if cell == POOL
+        drink_pool()
     else
         show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
 
