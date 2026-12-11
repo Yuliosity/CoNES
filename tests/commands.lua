@@ -95,10 +95,10 @@ emu.addEventCallback(function()
         check_commands("vendor", "TRADE", "FLARE")
         set_next_cell(0x24)
     elseif frame == 390 then
-        check_commands("gold", "PICK UP", "FLARE")
+        check_commands("gold", "", "FLARE")
         set_next_cell(0x30)
     elseif frame == 420 then
-        check_commands("unique item", "PICK UP", "FLARE")
+        check_commands("unique item", "", "FLARE")
         set_next_cell(0x1F)
     elseif frame == 450 then
         check_commands("final boss", "FIGHT", "CAST")

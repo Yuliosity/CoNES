@@ -152,8 +152,6 @@ fn update_commands(U cell)
         set_commands(@"GAZE", @"FLARE")
     else if cell == VENDOR
         set_commands(@"TRADE", @"FLARE")
-    else if cell == COIN || cell == FLARE || (cell & $70) == UNIQUE_ITEM
-        set_commands(@"PICK UP", @"FLARE")
     else if cell == FINAL_BOSS || (cell & MONSTER)
         set_commands(@"FIGHT", @"CAST")
     else
