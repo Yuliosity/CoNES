@@ -27,6 +27,7 @@ ct U ACT_NOTHING = 0
 ct U ACT_DRAW_CELL = 1
 ct U ACT_DRAW_FLOOR = 2
 ct U ACT_DRAW_HUD = 3
+ct U ACT_DRAW_ICON = 4
 
 ct U NO_EMPTY_CELL = 36
 ct U NO_EMPTY_MAP_CELL = 216
@@ -43,6 +44,9 @@ vars /level
     U inventory_dirty = 0
     U action = 0
     U to_redraw = 0
+    U icon_map_index = 0
+    U icon_floor = 0
+    Bool icon_valid = false
 
 vars /player
     U player_x = 2

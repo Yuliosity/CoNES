@@ -15,7 +15,7 @@ local Y = label("player_y")
 local Z = label("player_z")
 local RNG = label("rng_state")
 local STATS = { label("strength"), label("intelligence"), label("dexterity") }
-local HUD = { 0x22DA, 0x22FA, 0x231A }
+local HUD = { 0x22DC, 0x22FC, 0x231C }
 local GAME_OVER = label("game_over")
 
 local function press_a()
@@ -117,7 +117,7 @@ emu.addEventCallback(function()
         emu.write(STATS[2], 1, emu.memType.nesMemory)
         setup(3)
     elseif frame == 360 then
-        assert_result(emu.read(STATS[2], emu.memType.nesDebug) == 0 and read_hud(0x22FA) == 0, "intelligence reaches zero")
+        assert_result(emu.read(STATS[2], emu.memType.nesDebug) == 0 and read_hud(0x22FC) == 0, "intelligence reaches zero")
         assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1, "zero intelligence causes game over")
         assert_result(read_text(0x2342) == "GAME OVER", "pool game-over message")
         assert_result(pool_intact(), "pool remains after game over")

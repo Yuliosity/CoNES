@@ -14,7 +14,7 @@ local Y = label("player_y")
 local Z = label("player_z")
 local RNG = label("rng_state")
 local STATS = { label("strength"), label("intelligence"), label("dexterity") }
-local HUD = { 0x22DA, 0x22FA, 0x231A }
+local HUD = { 0x22DC, 0x22FC, 0x231C }
 
 local function glyph(tile)
     if tile == 0 then return " " end

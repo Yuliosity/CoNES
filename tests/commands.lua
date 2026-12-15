@@ -37,8 +37,8 @@ local function read_command(addr)
 end
 
 local function check_commands(label, expected1, expected2)
-    local command1 = read_command(0x22C4)
-    local command2 = read_command(0x22E4)
+    local command1 = read_command(0x22C5)
+    local command2 = read_command(0x22E5)
     local x, y, z = position()
     local cell = emu.read(MAP + z * 36 + y * 6 + x, emu.memType.nesDebug)
     local ok = command1 == expected1 and command2 == expected2 and emu.read(DIRTY, emu.memType.nesDebug) == 0

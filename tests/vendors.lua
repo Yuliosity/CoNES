@@ -54,9 +54,9 @@ end
 
 local function check_stats(gold, strength, intelligence, dexterity)
     assert_result(emu.read(GOLD, emu.memType.nesDebug) == gold and read_hud(0x2218) == gold, "gold=" .. gold)
-    assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == strength and read_hud(0x22DA) == strength, "strength=" .. strength)
-    assert_result(emu.read(INTELLIGENCE, emu.memType.nesDebug) == intelligence and read_hud(0x22FA) == intelligence, "intelligence=" .. intelligence)
-    assert_result(emu.read(DEXTERITY, emu.memType.nesDebug) == dexterity and read_hud(0x231A) == dexterity, "dexterity=" .. dexterity)
+    assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == strength and read_hud(0x22DC) == strength, "strength=" .. strength)
+    assert_result(emu.read(INTELLIGENCE, emu.memType.nesDebug) == intelligence and read_hud(0x22FC) == intelligence, "intelligence=" .. intelligence)
+    assert_result(emu.read(DEXTERITY, emu.memType.nesDebug) == dexterity and read_hud(0x231C) == dexterity, "dexterity=" .. dexterity)
 end
 
 emu.addEventCallback(function()
@@ -81,7 +81,7 @@ emu.addEventCallback(function()
         setup_vendor()
     elseif frame == 180 then
         assert_result(emu.read(IN_SHOP, emu.memType.nesDebug) == 1 and emu.read(SELECTION, emu.memType.nesDebug) == 0, "shop opens on strength")
-        assert_result(read_text(0x22C4, 8) == "BUY" and read_text(0x22E4, 8) == "LEAVE", "shop commands")
+        assert_result(read_text(0x22C5, 8) == "BUY" and read_text(0x22E5, 8) == "LEAVE", "shop commands")
         assert_result(read_text(0x2342, 30) == "POTION 3 PTS 10 GOLD" and read_text(0x2362, 30) == "STRENGTH", "strength menu")
         press({ a = true })
     elseif frame == 210 then
@@ -118,7 +118,7 @@ emu.addEventCallback(function()
         press({ b = true })
     elseif frame == 450 then
         assert_result(emu.read(IN_SHOP, emu.memType.nesDebug) == 0, "leave shop")
-        assert_result(read_text(0x22C4, 8) == "TRADE" and read_text(0x22E4, 8) == "FLARE", "vendor commands restored")
+        assert_result(read_text(0x22C5, 8) == "TRADE" and read_text(0x22E5, 8) == "FLARE", "vendor commands restored")
         print(string.format("RESULT failures=%d", failures))
         emu.stop(failures)
     end

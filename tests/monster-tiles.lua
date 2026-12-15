@@ -26,7 +26,7 @@ end
 local function check(monster_type)
     local x = emu.read(X, emu.memType.nesDebug)
     local y = emu.read(Y, emu.memType.nesDebug)
-    local addr = 0x2000 + 32 * (3 + 3 * y) + 3 + 3 * x
+    local addr = 0x22CD
     local base = monster_type == 16 and 0xE0 or (0xA0 + (monster_type & 7) * 2 + (monster_type >= 8 and 0x20 or 0))
     local nw = emu.read(addr, emu.memType.nesPpuDebug)
     local ne = emu.read(addr + 1, emu.memType.nesPpuDebug)

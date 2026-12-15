@@ -56,6 +56,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Stair traversal, random warps, sinkholes, and flare/lamp illumination
 - Three-line English room/action messages, including numbered pickups
 - Context-sensitive command labels for the current cell
+- Current-cell icon with map restoration and isolated palette updates
 - Cell-specific map palettes with cached attribute updates
 - Turn-based monster and boss battles with player/enemy stat HUD
 - Accurate GML monster names and all 16 CHR monster variants

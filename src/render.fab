@@ -14,12 +14,14 @@ fn load_nametable(CCC/bkg nametable)
 ct UU FLOOR_DIGIT_ADDR = $2000 + 3 * $20 + 29
 ct UU GOLD_COUNT_ADDR = $2218
 ct UU FLARE_COUNT_ADDR = $2278
-ct UU ENEMY_HP_ADDR = $22D1
-ct UU ENEMY_AP_ADDR = $22F1
-ct UU ENEMY_IQ_ADDR = $2311
-ct UU STRENGTH_ADDR = $22DA
-ct UU INTELLIGENCE_ADDR = $22FA
-ct UU DEXTERITY_ADDR = $231A
+ct UU ENEMY_HP_ADDR = $22D3
+ct UU ENEMY_AP_ADDR = $22F3
+ct UU ENEMY_IQ_ADDR = $2313
+ct UU STRENGTH_ADDR = $22DC
+ct UU INTELLIGENCE_ADDR = $22FC
+ct UU DEXTERITY_ADDR = $231C
+ct UU CURRENT_ICON_ADDR = $22CD
+ct UU CURRENT_ICON_ATTR_ADDR = $23EB
 
 fn draw_u2(UU addr, U value)
     U tens = 0
@@ -167,20 +169,37 @@ fn draw_inventory_item()
             return
         bit <<= 1
 
-fn current_cell_tile(U cell) U
+fn cell_tile_for_floor(U cell, U floor) U
     U tile = cell_tile()[cell & CELL_TYPE]
-    if (cell & MONSTER) && (player_z & 1)
+    if (cell & MONSTER) && (floor & 1)
         tile += $20 //Upper eight monsters follow the first eight in CHR.
     return tile
 
+fn current_cell_tile(U cell) U
+    return cell_tile_for_floor(cell, player_z)
+
 fn show_current_cell()
-    U i = U(player_y * 6) + player_x
-    UU addr = cell_addr()[i]
-    i += U(player_z * 36)
-    map[i] |= CELL_KNOWN
-    render_cell(addr, current_cell_tile(map[i] & CELL_TYPE))
-    draw_hud()
-    action = ACT_NOTHING
+    U current = U(player_y * 6) + player_x
+    if icon_valid && icon_floor == player_z && icon_map_index != current
+        U previous = U(icon_floor * 36) + icon_map_index
+        render_cell(cell_addr()[icon_map_index], cell_tile_for_floor(map[previous] & CELL_TYPE, icon_floor))
+    action = ACT_DRAW_ICON
+
+fn show_current_icon()
+    U current = U(player_y * 6) + player_x
+    U index = current + U(player_z * 36)
+    U cell = map[index] & CELL_TYPE
+    render_cell(cell_addr()[current], 0)
+    render_cell(CURRENT_ICON_ADDR, current_cell_tile(cell))
+
+    U palette = current_cell_palette(cell)
+    ppu_reset_addr(CURRENT_ICON_ATTR_ADDR)
+    {PPUDATA}(palette | (palette << 2) | (palette << 4) | (palette << 6))
+
+    icon_map_index = current
+    icon_floor = player_z
+    icon_valid = true
+    action = ACT_DRAW_HUD
 
 fn render_floor()
     I.map cell = I.map(floor_offset()[player_z])
@@ -196,8 +215,7 @@ fn render_floor()
             else //Hidden cell
                 render_cell(cell_addr()[to_redraw], $2E)
     if !to_redraw
-        draw_hud()
-        action = ACT_NOTHING
+        action = ACT_DRAW_ICON
 
 fn redraw()
 : +inline
@@ -209,6 +227,8 @@ fn redraw()
         show_current_cell()
     else if action == ACT_DRAW_FLOOR
         render_floor()
+    else if action == ACT_DRAW_ICON
+        show_current_icon()
     else if attributes_pending
         render_attributes()
     else if inventory_dirty != 0

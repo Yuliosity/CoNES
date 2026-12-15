@@ -108,9 +108,9 @@ emu.addEventCallback(function()
     elseif frame == next_frame then
         if state == "normal_encounter" then
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "monster encounter starts battle")
-            assert_result(read_hud(0x22D1) == 8 and read_hud(0x22F1) == 6 and read_hud(0x2311) == 14, "monster HP/AP/IQ HUD")
-            assert_result(read_hud(0x22DA) == 20 and read_hud(0x22FA) == 20 and read_hud(0x231A) == 20, "player stat HUD")
-            assert_result(read_command(0x22C4) == "FIGHT" and read_command(0x22E4) == "CAST", "battle commands")
+            assert_result(read_hud(0x22D3) == 8 and read_hud(0x22F3) == 6 and read_hud(0x2313) == 14, "monster HP/AP/IQ HUD")
+            assert_result(read_hud(0x22DC) == 20 and read_hud(0x22FC) == 20 and read_hud(0x231C) == 20, "player stat HUD")
+            assert_result(read_command(0x22C5) == "FIGHT" and read_command(0x22E5) == "CAST", "battle commands")
             emu.write(DEXTERITY, 40, emu.memType.nesMemory)
             emu.write(WEAPON, 3, emu.memType.nesMemory)
             state = "normal_fight"
@@ -127,7 +127,7 @@ emu.addEventCallback(function()
             end
         elseif state == "boss_encounter" then
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "boss encounter starts battle")
-            assert_result(read_hud(0x22D1) == 16 and read_hud(0x22F1) == 27 and read_hud(0x2311) == 32, "boss HP/AP/IQ HUD")
+            assert_result(read_hud(0x22D3) == 16 and read_hud(0x22F3) == 27 and read_hud(0x2313) == 32, "boss HP/AP/IQ HUD")
             emu.write(INTELLIGENCE, 40, emu.memType.nesMemory)
             state = "boss_fight"
             press({ b = true })
@@ -136,7 +136,7 @@ emu.addEventCallback(function()
                 press({ b = true })
             else
                 check_reward("boss")
-                assert_result(read_hud(0x22D1) == 0, "boss HUD clears after victory")
+                assert_result(read_hud(0x22D3) == 0, "boss HUD clears after victory")
                 set_next_cell(0x40)
                 state = "counter_encounter"
             end
@@ -157,7 +157,7 @@ emu.addEventCallback(function()
         elseif state == "death" then
             assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 0, "defeat clamps strength to zero")
             assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1 and emu.read(IN_BATTLE, emu.memType.nesDebug) == 0, "game-over state")
-            assert_result(read_text(0x2342) == "GAME OVER" and read_hud(0x22DA) == 0, "game-over text and strength HUD")
+            assert_result(read_text(0x2342) == "GAME OVER" and read_hud(0x22DC) == 0, "game-over text and strength HUD")
             print(string.format("RESULT failures=%d", failures))
             emu.stop(failures)
         end
