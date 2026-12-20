@@ -115,8 +115,10 @@ fn compute_attribute(U index) U
 fn prepare_attributes()
     for U i = 0; i < 25; i += 1
         attribute_buffer[i] = compute_attribute(i)
-    attribute_cursor = 0
+    attribute_cursor = 25
     attributes_pending = true
+
+ct U FLOOR_CELLS_PER_VBLANK = 6
 
 //OAM addresses for cells of a floor
 ct fn cell_addr() UU[36]
@@ -149,15 +151,29 @@ fn render_cell(UU addr, U tile)
 
 fn render_attributes()
     U written = 0
-    while attribute_cursor < 25 && written < 4
+    while attribute_cursor > 0 && written < 1
+        attribute_cursor -= 1
         U i = attribute_cursor
-        attribute_cursor += 1
         if attribute_cache[i] != attribute_buffer[i]
             ppu_reset_addr(attribute_addr()[i])
             {PPUDATA}(attribute_buffer[i])
             attribute_cache[i] = attribute_buffer[i]
             written += 1
-    if attribute_cursor == 25
+    if attribute_cursor == 0
+        attributes_pending = false
+
+//A logical attribute row is five contiguous bytes in the PPU's eight-byte rows.
+fn render_floor_attributes()
+    if attribute_cursor == 0
+        return
+    attribute_cursor -= 5
+    U first = attribute_cursor
+    ppu_reset_addr(attribute_addr()[first])
+    for U i = 0; i < 5; i += 1
+        U value = attribute_buffer[first + i]
+        {PPUDATA}(value)
+        attribute_cache[first + i] = value
+    if attribute_cursor == 0
         attributes_pending = false
 
 fn draw_inventory_item()
@@ -183,6 +199,7 @@ fn show_current_cell()
     if icon_valid && icon_floor == player_z && icon_map_index != current
         U previous = U(icon_floor * 36) + icon_map_index
         render_cell(cell_addr()[icon_map_index], cell_tile_for_floor(map[previous] & CELL_TYPE, icon_floor))
+    render_attributes()
     action = ACT_DRAW_ICON
 
 fn show_current_icon()
@@ -201,19 +218,43 @@ fn show_current_icon()
     icon_valid = true
     action = ACT_DRAW_HUD
 
+//Resolve visibility and monster variants outside NMI; the renderer only streams bytes.
+fn prepare_floor_tiles()
+    U offset = floor_offset()[player_z]
+    for U i = 0; i < 36; i += 1
+        U cell = map[offset + i]
+        if visible_debug || (cell & CELL_KNOWN)
+            floor_tile_buffer[i] = current_cell_tile(cell & CELL_TYPE)
+        else
+            floor_tile_buffer[i] = $2E
+
+fn render_floor_row(U first)
+    ppu_set_addr(cell_addr()[first])
+    for U i = 0; i < FLOOR_CELLS_PER_VBLANK; i += 1
+        U tile = floor_tile_buffer[first + i]
+        if tile == 0
+            {PPUDATA}(0)
+            {PPUDATA}(0)
+        else
+            {PPUDATA}(tile)
+            {PPUDATA}(tile + 1)
+        {PPUDATA}(0)
+
+    ppu_set_addr(cell_addr()[first] + $20)
+    for U i = 0; i < FLOOR_CELLS_PER_VBLANK; i += 1
+        U tile = floor_tile_buffer[first + i]
+        if tile == 0
+            {PPUDATA}(0)
+            {PPUDATA}(0)
+        else
+            {PPUDATA}(tile + $10)
+            {PPUDATA}(tile + $11)
+        {PPUDATA}(0)
+
 fn render_floor()
-    I.map cell = I.map(floor_offset()[player_z])
-    if visible_debug
-        for U i = 0; i < 6; i += 1
-            to_redraw -= 1
-            render_cell(cell_addr()[to_redraw], current_cell_tile(cell[to_redraw] & CELL_TYPE))
-    else
-        for U i = 0; i < 6; i += 1
-            to_redraw -= 1
-            if (cell[to_redraw] & CELL_KNOWN)
-                render_cell(cell_addr()[to_redraw], current_cell_tile(cell[to_redraw] & CELL_TYPE))
-            else //Hidden cell
-                render_cell(cell_addr()[to_redraw], $2E)
+    to_redraw -= FLOOR_CELLS_PER_VBLANK
+    render_floor_row(to_redraw)
+    render_floor_attributes()
     if !to_redraw
         action = ACT_DRAW_ICON
 

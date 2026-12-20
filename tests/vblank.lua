@@ -3,6 +3,7 @@ local pulse = 0
 local held = {}
 local monitor = false
 local visible_writes = 0
+local visible_oam = 0
 local latest_scanline = -1
 local function label(name)
     return emu.getLabelAddress(name .. "@0").address
@@ -25,7 +26,7 @@ emu.addMemoryCallback(function(address, value)
     if monitor and (address == 0x2005 or address == 0x2007) then
         local state = emu.getState()
         local scanline = state["ppu.scanline"]
-        if scanline < 240 then
+        if scanline >= 0 and scanline < 240 then
             visible_writes = visible_writes + 1
             if scanline > latest_scanline then latest_scanline = scanline end
             if visible_writes <= 12 then
@@ -34,6 +35,17 @@ emu.addMemoryCallback(function(address, value)
         end
     end
 end, emu.callbackType.write, 0x2000, 0x2007)
+
+emu.addMemoryCallback(function(address, value)
+    if monitor then
+        local state = emu.getState()
+        local scanline = state["ppu.scanline"]
+        if scanline >= 0 and scanline < 240 then
+            visible_oam = visible_oam + 1
+            print(string.format("VISIBLE_OAM scanline=%d cycle=%d", scanline, state["ppu.cycle"]))
+        end
+    end
+end, emu.callbackType.write, 0x4014, 0x4014)
 
 emu.addEventCallback(function()
     if pulse > 0 then
@@ -51,16 +63,15 @@ emu.addEventCallback(function()
         local x = emu.read(X, emu.memType.nesDebug)
         local y = emu.read(Y, emu.memType.nesDebug)
         local z = emu.read(Z, emu.memType.nesDebug)
-        emu.write(MAP + z * 36 + y * 6 + ((x + 1) % 6), 0xB7, emu.memType.nesMemory)
+        for i = 0, 35 do emu.write(MAP + i, 0x80, emu.memType.nesMemory) end
+        monitor = true
         press_right()
     elseif frame == 150 then
-        print("LAMP flags=" .. string.format("%02X", emu.read(ARTEFACTS, emu.memType.nesDebug)))
-        monitor = true
         press_right()
     elseif frame == 180 then
         press_right()
     elseif frame == 210 then
-        print(string.format("RESULT visible_writes=%d latest_scanline=%d", visible_writes, latest_scanline))
-        emu.stop(visible_writes)
+        print(string.format("RESULT visible_writes=%d visible_oam=%d latest_scanline=%d", visible_writes, visible_oam, latest_scanline))
+        emu.stop(visible_writes + visible_oam)
     end
 end, emu.eventType.endFrame)

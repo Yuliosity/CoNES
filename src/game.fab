@@ -111,6 +111,7 @@ fn set_visible()
 
 fn queue_draw_floor()
     prepare_attributes()
+    prepare_floor_tiles()
     action = ACT_DRAW_FLOOR
     to_redraw = 36
 

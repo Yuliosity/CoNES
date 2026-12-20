@@ -11,6 +11,7 @@ cd "$ROOT"
 for test in \
     tests/attributes.lua \
     tests/attributes-movement.lua \
+    tests/redraw-order.lua \
     tests/cell-3-2.lua \
     tests/monsters.lua \
     tests/monster-names.lua \

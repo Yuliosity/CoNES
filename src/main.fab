@@ -36,6 +36,7 @@ vars /level
     U[216] map
     U[25] attribute_cache = U[25]()
     U[25] attribute_buffer = U[25]()
+    U[36] floor_tile_buffer = U[36]()
     U attribute_cursor = 0
     Bool attributes_pending = false
     Bool visible_debug = false
@@ -66,11 +67,13 @@ vars /player
     U shop_selection = 0
 
 nmi main_nmi()
+//    ppu_upload_oam(0)
     redraw()
     ppu_reset_scroll(0, 0)
     ppu_upload_oam_poll_pads(0)
     {PPUCTRL}(%10001000)
     {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
+//    poll_pads()
 
 mode main() 
 : nmi main_nmi
