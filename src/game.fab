@@ -115,20 +115,32 @@ fn queue_draw_floor()
     action = ACT_DRAW_FLOOR
     to_redraw = 36
 
-fn reveal_cell(U x, U y)
+fn reveal_cell(U x, U y) Bool
 : +inline
-    map[floor_offset()[player_z] + U(y * 6) + x] |= CELL_KNOWN
+    U i = floor_offset()[player_z] + U(y * 6) + x
+    Bool revealed = !(map[i] & CELL_KNOWN)
+    map[i] |= CELL_KNOWN
+    return revealed
 
-fn illuminate_lamp()
-    reveal_cell(dec_wrap(player_x), player_y)
-    reveal_cell(inc_wrap(player_x), player_y)
-    reveal_cell(player_x, dec_wrap(player_y))
-    reveal_cell(player_x, inc_wrap(player_y))
+fn illuminate_lamp() Bool
+    Bool revealed = reveal_cell(dec_wrap(player_x), player_y)
+    if reveal_cell(inc_wrap(player_x), player_y)
+        revealed = true
+    if reveal_cell(player_x, dec_wrap(player_y))
+        revealed = true
+    if reveal_cell(player_x, inc_wrap(player_y))
+        revealed = true
+    return revealed
 
-fn queue_current_redraw()
+fn queue_current_redraw(Bool current_revealed)
     if artefacts & $80
-        illuminate_lamp()
-        queue_draw_floor()
+        Bool neighbours_revealed = illuminate_lamp()
+        if neighbours_revealed || current_revealed
+            queue_draw_floor()
+        else
+            //Known rooms only need the previous cell restored and the icon updated.
+            prepare_attributes()
+            action = ACT_DRAW_CELL
     else
         prepare_attributes()
         action = ACT_DRAW_CELL
@@ -159,10 +171,11 @@ fn update_commands(U cell)
         set_commands(NO_TEXT, @"FLARE")
 
 fn visit_current_cell()
+    Bool current_revealed = !(map[player_cell_index()] & CELL_KNOWN)
     update_commands(map[player_cell_index()] & CELL_TYPE)
     set_visible()
     process_cell = true
-    queue_current_redraw()
+    queue_current_redraw(current_revealed)
 
 fn visit_new_floor()
     update_commands(map[player_cell_index()] & CELL_TYPE)
@@ -302,7 +315,7 @@ fn process_current_cell()
 
     if collected
         map[i] = CELL_KNOWN //Collected cells become empty, but stay known.
-        queue_current_redraw()
+        queue_current_redraw(false)
     else if describe
         describe_cell(cell)
 
@@ -330,7 +343,7 @@ fn use_flare()
 fn open_chest()
     U i = player_cell_index()
     map[i] = CELL_KNOWN
-    queue_current_redraw()
+    queue_current_redraw(false)
 
     U outcome = randb(7)
     U amount = 0
@@ -392,7 +405,7 @@ fn subtract_stat(U value, U amount) U
 fn read_book()
     U i = player_cell_index()
     map[i] = CELL_KNOWN
-    queue_current_redraw()
+    queue_current_redraw(false)
 
     U outcome = randb(7)
     CCC/text line2 = NO_TEXT
@@ -547,7 +560,7 @@ fn player_attack(Bool spell)
         map[i] = CELL_KNOWN
         in_battle = false
         update_commands(EMPTY)
-        queue_current_redraw()
+        queue_current_redraw(false)
 
         U reward = 1 + randb(type + 1)
         add_gold(reward)

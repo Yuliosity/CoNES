@@ -23,7 +23,10 @@ for test in \
     tests/pools.lua \
     tests/equipment.lua \
     tests/battle.lua \
-    tests/vblank.lua
+    tests/vblank.lua \
+    tests/vblank-lamp.lua \
+    tests/lamp-revisit.lua \
+    tests/sprite-stability.lua
 do
     "$MESEN" --testRunner --timeout=30 --noVideo --noAudio --noInput \
         --enableStdout --doNotSaveSettings "$ROOT/$test" "$ROOT/cones.nes" |
