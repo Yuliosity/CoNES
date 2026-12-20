@@ -1,6 +1,7 @@
-//The layout's text glyphs: space, A-Z, sentinel, comma, hyphen, period,
-//question mark, and 0-9. The sentinel fills the otherwise unused tile $1B.
-charmap(" ABCDEFGHIJKLMNOPQRSTUVWXYZ\0,.-?0123456789", '\0')
+//The layout's text glyphs: space, A-Z, colon, comma, hyphen, period,
+//question mark, and 0-9. The internal terminator follows the digits.
+//The lightning glyph formerly at $1B is preserved at $2A for monster markers.
+charmap(" ABCDEFGHIJKLMNOPQRSTUVWXYZ:,.-?0123456789\0", '\0')
 : stows /text
 
 ct CCC/text NO_TEXT = @""
@@ -21,8 +22,9 @@ vars /messages
     U[3] message_new_lengths = U[3]()
     U message_line = 0
     U message_offset = 0
-    UU message_number_addr = 0
-    U message_number = 0
+    UU[3] message_number_addrs = UU[3]()
+    U[3] message_numbers = U[3]()
+    U message_number_count = 0
     Bool message_number_wide = false
 
 vars /commands
@@ -47,18 +49,31 @@ fn show_message(CCC/text line1, CCC/text line2, CCC/text line3)
     message_new_lengths[2] = text_length(line3)
     message_line = 1
     message_offset = 0
-    message_number_addr = 0
+    message_number_count = 0
     message_number_wide = false
 
 fn show_message_number(UU addr, U value)
-    message_number_addr = addr
-    message_number = value
+    message_number_addrs[0] = addr
+    message_numbers[0] = value
+    message_number_count = 1
     message_number_wide = false
 
 fn show_message_number2(UU addr, U value)
-    message_number_addr = addr
-    message_number = value
+    message_number_addrs[0] = addr
+    message_numbers[0] = value
+    message_number_count = 1
     message_number_wide = true
+
+//Patch three one-digit values three characters apart, as in "0, 0, 0".
+fn show_message_digits(UU addr, U first, U second, U third)
+    message_number_addrs[0] = addr
+    message_number_addrs[1] = addr + 3
+    message_number_addrs[2] = addr + 6
+    message_numbers[0] = first
+    message_numbers[1] = second
+    message_numbers[2] = third
+    message_number_count = 3
+    message_number_wide = false
 
 fn set_commands(CCC/text command1, CCC/text command2)
     command_text1 = command1
@@ -118,18 +133,20 @@ fn render_text()
 
     addr += UU(message_offset)
     draw_text(addr, text, message_offset, count, new_length)
-    if message_number_addr >= addr && message_number_addr < addr + UU(count)
-        ppu_reset_addr(message_number_addr)
-        if message_number_wide
-            U ones = message_number
-            U tens = 0
-            while ones >= 10
-                ones -= 10
-                tens += 1
-            {PPUDATA}($20 + tens)
-            {PPUDATA}($20 + ones)
-        else
-            {PPUDATA}($20 + message_number)
+    for U i = 0; i < message_number_count; i += 1
+        UU number_addr = message_number_addrs[i]
+        if number_addr >= addr && number_addr < addr + UU(count)
+            ppu_reset_addr(number_addr)
+            if message_number_wide
+                U ones = message_numbers[i]
+                U tens = 0
+                while ones >= 10
+                    ones -= 10
+                    tens += 1
+                {PPUDATA}($20 + tens)
+                {PPUDATA}($20 + ones)
+            else
+                {PPUDATA}($20 + message_numbers[i])
 
     message_offset += count
     if message_offset >= target_length

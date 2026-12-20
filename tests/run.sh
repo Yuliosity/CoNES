@@ -21,6 +21,7 @@ for test in \
     tests/books.lua \
     tests/vendors.lua \
     tests/pools.lua \
+    tests/orbs.lua \
     tests/equipment.lua \
     tests/battle.lua \
     tests/vblank.lua \

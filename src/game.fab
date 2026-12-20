@@ -461,6 +461,37 @@ fn drink_pool()
     else
         show_message(@"YOU DRINK FROM THE POOL", feeling, NO_TEXT)
 
+//ConE1 o_map/Other_11.gml: 54 random probes, one strength per gaze.
+fn gaze_orb()
+    strength = subtract_stat(strength, 1)
+    action = ACT_DRAW_HUD
+
+    Bool found = false
+    U attempts = 0
+    U x = 0
+    U y = 0
+    U z = 0
+    while attempts < 54 && !found
+        x = randb(6)
+        y = randb(6)
+        z = randb(6)
+        U cell = map[U(z * 36) + U(y * 6) + x] & CELL_TYPE
+        if cell >= UNIQUE_ITEM && cell < LAMP
+            found = true
+        attempts += 1
+
+    if strength == 0
+        in_battle = false
+        game_over = true
+        show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
+    else
+        CCC/text result = @"YOU SEE NOTHING"
+        if found
+            result = @"YOU SEE NUMBERS: 0, 0, 0"
+        show_message(@"YOU GAZE INTO THE ORB", result, @"AND FEEL SLIGHTLY WEAKER")
+        if found
+            show_message_digits(TEXT_LINE2_ADDR + 17, x + 1, y + 1, z + 1)
+
 fn shop_stat_name() CCC/text
     if shop_selection == 1
         return @"INTELLIGENCE"
@@ -614,6 +645,8 @@ fn activate_current_cell()
         read_book()
     else if cell == VENDOR
         open_vendor()
+    else if cell == ORB
+        gaze_orb()
     else if cell == POOL
         drink_pool()
     else

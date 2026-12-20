@@ -52,6 +52,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Books with stat increases, useless poetry, and curse messages
 - Vendor shops selling STR/INT/DEX potions
 - Reusable pools with six stat-changing outcomes
+- Reusable crystal orbs that cost strength and locate uncollected artefacts
 - Existing two-digit gold and flare HUD counters, capped at 99
 - Stair traversal, random warps, sinkholes, and flare/lamp illumination
 - Three-line English room/action messages, including numbered pickups
@@ -63,6 +64,5 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 
 ## Still to port
 
-- Orbs
 - Curses, advanced spells, and artefact effects
 - Title/intro/end screens, music, and sound effects
