@@ -52,6 +52,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Books with stat increases, useless poetry, and curse messages
 - Cursed chests/books, artefact protection, and curse cleansing
 - Blindness/Forgetfulness map effects and flare suppression
+- Lethargy, Bad Luck, and Bookstuck combat effects
 - Vendor shops selling STR/INT/DEX potions
 - Reusable pools with six stat-changing outcomes
 - Reusable crystal orbs that cost strength and locate uncollected artefacts

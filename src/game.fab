@@ -325,6 +325,16 @@ fn process_current_cell()
     U cell = map[i] & CELL_TYPE
     if cell == FINAL_BOSS || (cell & MONSTER)
         in_battle = true
+        if curses & CURSE_LETHARGIC
+            describe = false
+            CCC/text outcome = enemy_attack()
+            action = ACT_DRAW_HUD
+            if strength == 0
+                in_battle = false
+                game_over = true
+                show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
+                return
+            show_message(@"YOU STUMBLE UPON", monster_names()[cell_monster_type(cell)], outcome)
 
     if cell == WARP
         player_x = randb(6)
@@ -632,6 +642,16 @@ fn reduce_damage(U damage, U divisor) U
 fn hurt_player(U damage)
     strength = subtract_stat(strength, damage)
 
+fn enemy_attack() CCC/text
+    if randb(80) < 40 + dexterity
+        return @"IT MISSED YOU"
+    U damage = randb(cell_monster_attack(map[player_cell_index()] & CELL_TYPE))
+    damage = reduce_damage(damage, armor + 1)
+    if damage == 0
+        damage = 1
+    hurt_player(damage)
+    return @"IT HITS YOU"
+
 fn player_attack(Bool spell)
     U i = player_cell_index()
     U cell = map[i] & CELL_TYPE
@@ -643,7 +663,9 @@ fn player_attack(Bool spell)
 
     U damage = 0
     CCC/text line1
-    if randb(40) < accuracy
+    if !spell && (curses & CURSE_BOOKSTUCK)
+        line1 = @"HANDS TRAPPED BY BOOK"
+    else if randb(40) < accuracy
         if spell
             damage = 1 + (intelligence >> 2) + randb(6)
             line1 = @"YOUR SPELL HITS"
@@ -655,6 +677,9 @@ fn player_attack(Bool spell)
             line1 = @"YOUR SPELL FAILED"
         else
             line1 = @"YOU MISSED A MONSTER"
+
+    if !spell && damage > 1 && (curses & CURSE_UNLUCKY)
+        damage = 1 + randb(damage)
 
     if damage >= hp && damage != 0
         map[i] &= CELL_KNOWN
@@ -679,14 +704,7 @@ fn player_attack(Bool spell)
     if damage != 0
         store_monster_hp(i, cell, hp - damage)
 
-    CCC/text line2 = @"IT MISSED YOU"
-    if randb(80) >= 40 + dexterity
-        U enemy_damage = randb(cell_monster_attack(cell))
-        enemy_damage = reduce_damage(enemy_damage, armor + 1)
-        if enemy_damage == 0
-            enemy_damage = 1
-        hurt_player(enemy_damage)
-        line2 = @"IT HITS YOU"
+    CCC/text line2 = enemy_attack()
 
     action = ACT_DRAW_HUD
     if strength == 0

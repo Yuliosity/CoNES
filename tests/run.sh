@@ -21,6 +21,7 @@ for test in \
     tests/books.lua \
     tests/curses.lua \
     tests/curse-exploration.lua \
+    tests/curse-combat.lua \
     tests/vendors.lua \
     tests/pools.lua \
     tests/orbs.lua \
