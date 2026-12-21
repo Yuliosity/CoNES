@@ -53,6 +53,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Cursed chests/books, artefact protection, and curse cleansing
 - Blindness/Forgetfulness map effects and flare suppression
 - Lethargy, Bad Luck, and Bookstuck combat effects
+- Weakness strength drain every 20 moves
 - Vendor shops selling STR/INT/DEX potions
 - Reusable pools with six stat-changing outcomes
 - Reusable crystal orbs that cost strength and locate uncollected artefacts
@@ -67,5 +68,5 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 
 ## Still to port
 
-- Curses, advanced spells, and artefact effects
+- Advanced spells
 - Title/intro/end screens, music, and sound effects

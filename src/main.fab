@@ -66,6 +66,7 @@ vars /player
     U flares = 0
     U artefacts = 0 //Bits 0-6: artefacts; bit 7: lamp.
     U curses = 0 //Bits 0-5: active curses, using the corresponding artefact bits.
+    U weak_count = 0
     U weapon = 0
     U armor = 0
     U strength = 20

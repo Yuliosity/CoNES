@@ -319,6 +319,18 @@ fn apply_curse(U curse) CCC/text
 //Automatic cell effects from ConE1/objects/o_map/Other_10.gml.
 fn process_current_cell()
     process_cell = false
+    if curses & CURSE_WEAK
+        weak_count += 1
+        if weak_count == 20
+            weak_count = 0
+            strength = subtract_stat(strength, 1)
+            action = ACT_DRAW_HUD
+            if strength == 0
+                in_battle = false
+                game_over = true
+                show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
+                return
+
     Bool describe = !suppress_description
     suppress_description = false
     U i = player_cell_index()

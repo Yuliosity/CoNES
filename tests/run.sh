@@ -22,6 +22,7 @@ for test in \
     tests/curses.lua \
     tests/curse-exploration.lua \
     tests/curse-combat.lua \
+    tests/curse-weakness.lua \
     tests/vendors.lua \
     tests/pools.lua \
     tests/orbs.lua \
