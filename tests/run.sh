@@ -20,6 +20,7 @@ for test in \
     tests/current-icon.lua \
     tests/books.lua \
     tests/curses.lua \
+    tests/curse-exploration.lua \
     tests/vendors.lua \
     tests/pools.lua \
     tests/orbs.lua \

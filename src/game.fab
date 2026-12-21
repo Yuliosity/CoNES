@@ -105,9 +105,18 @@ fn player_cell_index() U
 : +inline
     return U(player_z * 36) + U(player_y * 6) + player_x
 
-fn set_visible()
+fn map_memory_blocked() Bool
 : +inline
-    map[player_cell_index()] |= CELL_KNOWN
+    return (curses & (CURSE_BLIND | CURSE_FORGETFUL)) != 0
+
+fn set_visible() Bool
+: +inline
+    if map_memory_blocked()
+        return false
+    U i = player_cell_index()
+    Bool revealed = !(map[i] & CELL_KNOWN)
+    map[i] |= CELL_KNOWN
+    return revealed
 
 fn queue_draw_floor()
     prepare_attributes()
@@ -117,6 +126,8 @@ fn queue_draw_floor()
 
 fn reveal_cell(U x, U y) Bool
 : +inline
+    if map_memory_blocked()
+        return false
     U i = floor_offset()[player_z] + U(y * 6) + x
     Bool revealed = !(map[i] & CELL_KNOWN)
     map[i] |= CELL_KNOWN
@@ -171,9 +182,8 @@ fn update_commands(U cell)
         set_commands(NO_TEXT, @"FLARE")
 
 fn visit_current_cell()
-    Bool current_revealed = !(map[player_cell_index()] & CELL_KNOWN)
     update_commands(map[player_cell_index()] & CELL_TYPE)
-    set_visible()
+    Bool current_revealed = set_visible()
     process_cell = true
     queue_current_redraw(current_revealed)
 
@@ -367,7 +377,7 @@ fn process_current_cell()
         collected = true
 
     if collected
-        map[i] = CELL_KNOWN //Collected cells become empty, but stay known.
+        map[i] &= CELL_KNOWN //Clear the contents without changing map memory.
         queue_current_redraw(false)
     else if describe
         describe_cell(cell)
@@ -377,6 +387,10 @@ fn use_flare()
         show_message(@"YOU HAVE NO FLARES", NO_TEXT, NO_TEXT)
         return
     flares -= 1
+    action = ACT_DRAW_HUD
+    if map_memory_blocked()
+        show_message(@"FLARES ARE USELESS NOW", NO_TEXT, NO_TEXT)
+        return
     show_message(@"YOU LIGHT A FLARE", NO_TEXT, NO_TEXT)
 
     U left = dec_wrap(player_x)
@@ -395,7 +409,7 @@ fn use_flare()
 
 fn open_chest()
     U i = player_cell_index()
-    map[i] = CELL_KNOWN
+    map[i] &= CELL_KNOWN
     queue_current_redraw(false)
 
     U outcome = randb(7)
@@ -458,7 +472,7 @@ fn subtract_stat(U value, U amount) U
 
 fn read_book()
     U i = player_cell_index()
-    map[i] = CELL_KNOWN
+    map[i] &= CELL_KNOWN
     queue_current_redraw(false)
 
     U outcome = randb(7)
@@ -602,10 +616,11 @@ fn leave_shop()
     describe_cell(VENDOR)
 
 fn store_monster_hp(U i, U cell, U hp)
+    U known = map[i] & CELL_KNOWN
     if cell & MONSTER
-        map[i] = CELL_KNOWN | (cell & $78) | ((hp - 1) & 7)
+        map[i] = known | (cell & $78) | ((hp - 1) & 7)
     else
-        map[i] = CELL_KNOWN | $10 | ((hp - 1) & $0F)
+        map[i] = known | $10 | ((hp - 1) & $0F)
 
 fn reduce_damage(U damage, U divisor) U
     U result = 0
@@ -642,7 +657,7 @@ fn player_attack(Bool spell)
             line1 = @"YOU MISSED A MONSTER"
 
     if damage >= hp && damage != 0
-        map[i] = CELL_KNOWN
+        map[i] &= CELL_KNOWN
         in_battle = false
         update_commands(EMPTY)
         queue_current_redraw(false)
