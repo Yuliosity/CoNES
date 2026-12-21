@@ -166,10 +166,13 @@ fn render_attributes()
 fn render_floor_attributes()
     if attribute_cursor == 0
         return
-    attribute_cursor -= 5
+    U count = 5
+    if attribute_cursor < count
+        count = attribute_cursor
+    attribute_cursor -= count
     U first = attribute_cursor
     ppu_reset_addr(attribute_addr()[first])
-    for U i = 0; i < 5; i += 1
+    for U i = 0; i < count; i += 1
         U value = attribute_buffer[first + i]
         {PPUDATA}(value)
         attribute_cache[first + i] = value

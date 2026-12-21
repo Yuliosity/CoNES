@@ -15,6 +15,7 @@ local Z = label("player_z")
 local RNG = label("rng_state")
 local STATS = { label("strength"), label("intelligence"), label("dexterity") }
 local HUD = { 0x22DC, 0x22FC, 0x231C }
+local CURSES = label("curses")
 
 local function glyph(tile)
     if tile == 0 then return " " end
@@ -110,7 +111,8 @@ emu.addEventCallback(function()
         setup(3)
     elseif frame == 300 then
         check_unchanged()
-        check_common("THIS BOOK IS CURSED", "")
+        check_common("THIS BOOK IS CURSED", "NOW YOU ARE UNLUCKY")
+        assert_result(emu.read(CURSES, emu.memType.nesDebug) == 0x10, "unlucky curse uses emerald bit")
         print(string.format("RESULT failures=%d", failures))
         emu.stop(failures)
     end

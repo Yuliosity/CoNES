@@ -32,6 +32,15 @@ ct U ACT_DRAW_ICON = 4
 ct U NO_EMPTY_CELL = 36
 ct U NO_EMPTY_MAP_CELL = 216
 
+ct U CURSE_BLIND = $01
+ct U CURSE_FORGETFUL = $02
+ct U CURSE_LETHARGIC = $04
+ct U CURSE_WEAK = $08
+ct U CURSE_UNLUCKY = $10
+ct U CURSE_BOOKSTUCK = $20
+ct U CURSES_SIGN_CLEARS = $1F
+ct U GOLDSIGN_BIT = $40
+
 vars /level
     U[216] map
     U[25] attribute_cache = U[25]()
@@ -56,6 +65,7 @@ vars /player
     U gold = 0
     U flares = 0
     U artefacts = 0 //Bits 0-6: artefacts; bit 7: lamp.
+    U curses = 0 //Bits 0-5: active curses, using the corresponding artefact bits.
     U weapon = 0
     U armor = 0
     U strength = 20

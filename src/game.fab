@@ -112,8 +112,8 @@ fn set_visible()
 fn queue_draw_floor()
     prepare_attributes()
     prepare_floor_tiles()
-    action = ACT_DRAW_FLOOR
     to_redraw = 36
+    action = ACT_DRAW_FLOOR
 
 fn reveal_cell(U x, U y) Bool
 : +inline
@@ -212,6 +212,27 @@ ct fn monster_names() CCC/text[17]
         @"CHIMERA", @"OGRE", @"ENCHARMOR", @"DRAGON", @"NIKOLAI")
     return res
 
+ct fn curse_names() CCC/text[7]
+    CCC/text[7] res = CCC/text[7](
+        @"HERETIC", @"BLIND", @"FORGETFUL", @"LETHARGIC",
+        @"WEAK", @"UNLUCKY", @"BOOKSTUCK")
+    return res
+
+ct fn curse_messages() CCC/text[7]
+    CCC/text[7] res = CCC/text[7](
+        @"NOW YOU ARE HERETIC", @"NOW YOU ARE BLIND",
+        @"NOW YOU ARE FORGETFUL", @"NOW YOU ARE LETHARGIC",
+        @"NOW YOU ARE WEAK", @"NOW YOU ARE UNLUCKY", @"NOW YOU ARE BOOKSTUCK")
+    return res
+
+ct fn protection_messages() CCC/text[7]
+    CCC/text[7] res = CCC/text[7](
+        @"AN OPAL PROTECTS YOU", @"A PEARL PROTECTS YOU",
+        @"A RUBY PROTECTS YOU", @"A DIAMOND PROTECTS YOU",
+        @"AN EMERALD PROTECTS YOU", @"A BLUE FIRE PROTECTS YOU",
+        @"A SIGN PROTECTS YOU")
+    return res
+
 fn cell_monster_type(U cell) U
     if cell == FINAL_BOSS
         return 16
@@ -254,12 +275,36 @@ fn describe_cell(U cell)
     else
         show_message(@"???", NO_TEXT, NO_TEXT)
 
-fn collect_inventory_item(U type)
+fn type_bit(U type) U
     U bit = 1
     for U i = 0; i < type; i += 1
         bit <<= 1
+    return bit
+
+fn collect_inventory_item(U type)
+    U bit = type_bit(type)
     artefacts |= bit
     inventory_dirty |= bit
+
+fn forget_map()
+    for U i = 0; i < NO_EMPTY_MAP_CELL; i += 1
+        map[i] &= ~CELL_KNOWN
+    queue_draw_floor()
+
+//Return the third message line; the caller retains its chest/book text.
+fn apply_curse(U curse) CCC/text
+    //ConE1 curse IDs are one higher than this port's artefact/inventory IDs.
+    U type = curse - 1
+    U bit = type_bit(type)
+    if artefacts & bit
+        return protection_messages()[type]
+    if curse != 6 && (artefacts & GOLDSIGN_BIT)
+        return protection_messages()[6]
+
+    curses |= bit
+    if curse == 1
+        forget_map()
+    return curse_messages()[curse]
 
 //Automatic cell effects from ConE1/objects/o_map/Other_10.gml.
 fn process_current_cell()
@@ -306,9 +351,17 @@ fn process_current_cell()
         collected = true
     else if (cell & $70) == UNIQUE_ITEM
         U type = cell & 7
+        U bit = type_bit(type)
+        Bool was_cursed = (curses & bit) != 0
         collect_inventory_item(type)
+        curses &= ~bit
         if type == 7
             show_message(@"YOU FOUND A LAMP", @"IT ILLUMINATES ROOMS", @"AROUND YOU")
+        else if type == 6 && (curses & CURSES_SIGN_CLEARS)
+            curses &= ~CURSES_SIGN_CLEARS
+            show_message(@"YOU FOUND AN ARTEFACT", @"IT CURES EVERYTHING", NO_TEXT)
+        else if was_cursed
+            show_message(@"YOU FOUND AN ARTEFACT", @"YOU ARE NO LONGER", curse_names()[type + 1])
         else
             show_message(@"YOU FOUND AN ARTEFACT", artefact_names()[type], NO_TEXT)
         collected = true
@@ -349,6 +402,7 @@ fn open_chest()
     U amount = 0
     Bool wide_number = false
     CCC/text line2 = NO_TEXT
+    CCC/text line3 = NO_TEXT
 
     if outcome == 0
         //Explosion damage will be added with player stats.
@@ -374,8 +428,8 @@ fn open_chest()
             line2 = @"INSIDE YOU FIND 00 GOLD"
             wide_number = true
     else if outcome == 3
-        //Curse effects will be added with the curse system.
         line2 = @"THIS CHEST IS CURSED"
+        line3 = apply_curse(1 + randb(4))
     else if outcome == 4
         amount = 1 + randb(6)
         add_gold(amount)
@@ -383,7 +437,7 @@ fn open_chest()
     else
         line2 = @"IT IS EMPTY"
 
-    show_message(@"YOU OPEN THE ANCIENT CHEST", line2, NO_TEXT)
+    show_message(@"YOU OPEN THE ANCIENT CHEST", line2, line3)
     if amount != 0
         if wide_number
             show_message_number2(TEXT_LINE2_ADDR + 16, amount)
@@ -423,8 +477,8 @@ fn read_book()
         line2 = @"MANUAL OF DEXTERITY"
         line3 = @"DEXTERITY INCREASED"
     else if outcome == 3
-        //Curses and the forgetful map reset will be added with the curse system.
         line2 = @"THIS BOOK IS CURSED"
+        line3 = apply_curse(1 + randb(5))
     else
         line2 = @"IT IS SOME USELESS POETRY"
 

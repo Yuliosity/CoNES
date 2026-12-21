@@ -50,6 +50,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Eight-bit artefact/lamp inventory with right-panel icons
 - Chest opening and four-level weapon/armour equipment sprites
 - Books with stat increases, useless poetry, and curse messages
+- Cursed chests/books, artefact protection, and curse cleansing
 - Vendor shops selling STR/INT/DEX potions
 - Reusable pools with six stat-changing outcomes
 - Reusable crystal orbs that cost strength and locate uncollected artefacts
