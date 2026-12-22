@@ -33,7 +33,7 @@ The runner builds `cones.nes` and `cones.mlb`, then runs the Mesen Lua tests seq
 | Input | Action |
 | --- | --- |
 | D-pad | Move between cells; edges wrap around |
-| A | Use stairs, open chests, read books, drink from pools, trade, or fight |
+| A | Use stairs, open chests, read books, drink from pools, trade, fight, or restart after game over |
 | B | Spend a flare, cast in battle, or leave a shop |
 | Select + A | Debug: toggle visibility of the whole floor |
 | Select + Up/Down | Debug: change floor |
@@ -64,6 +64,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Current-cell icon with map restoration and isolated palette updates
 - Cell-specific map palettes with cached attribute updates
 - Turn-based monster and boss battles with player/enemy stat HUD
+- Central game-over mode with a clean A-button restart
 - Accurate GML monster names and all 16 CHR monster variants
 
 ## Still to port

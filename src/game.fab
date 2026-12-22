@@ -323,13 +323,8 @@ fn process_current_cell()
         weak_count += 1
         if weak_count == 20
             weak_count = 0
-            strength = subtract_stat(strength, 1)
+            subtract_strength(1)
             action = ACT_DRAW_HUD
-            if strength == 0
-                in_battle = false
-                game_over = true
-                show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
-                return
 
     Bool describe = !suppress_description
     suppress_description = false
@@ -341,11 +336,6 @@ fn process_current_cell()
             describe = false
             CCC/text outcome = enemy_attack()
             action = ACT_DRAW_HUD
-            if strength == 0
-                in_battle = false
-                game_over = true
-                show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
-                return
             show_message(@"YOU STUMBLE UPON", monster_names()[cell_monster_type(cell)], outcome)
 
     if cell == WARP
@@ -481,6 +471,7 @@ fn open_chest()
             show_message_number(TEXT_LINE2_ADDR + 16, amount)
 
 fn add_stat(U value, U amount) U
+: +inline
     //The champion's maximum STR/INT/DEX is 40.
     value += amount
     if value > 40
@@ -488,9 +479,27 @@ fn add_stat(U value, U amount) U
     return value
 
 fn subtract_stat(U value, U amount) U
+: +inline
     if amount >= value
         return 0
     return value - amount
+
+fn game_over_if_dead(U value)
+    if value == 0
+        goto mode game_over()
+        : preserves
+
+fn subtract_strength(U amount)
+    strength = subtract_stat(strength, amount)
+    game_over_if_dead(strength)
+
+fn subtract_intelligence(U amount)
+    intelligence = subtract_stat(intelligence, amount)
+    game_over_if_dead(intelligence)
+
+fn subtract_dexterity(U amount)
+    dexterity = subtract_stat(dexterity, amount)
+    game_over_if_dead(dexterity)
 
 fn read_book()
     U i = player_cell_index()
@@ -528,32 +537,27 @@ fn drink_pool()
         strength = add_stat(strength, amount)
         feeling = @"YOU FEEL STRONGER"
     else if outcome == 1
-        strength = subtract_stat(strength, amount)
+        subtract_strength(amount)
         feeling = @"YOU FEEL WEAKER"
     else if outcome == 2
         intelligence = add_stat(intelligence, amount)
         feeling = @"YOU FEEL SMARTER"
     else if outcome == 3
-        intelligence = subtract_stat(intelligence, amount)
+        subtract_intelligence(amount)
         feeling = @"YOU FEEL DUMBER"
     else if outcome == 4
         dexterity = add_stat(dexterity, amount)
         feeling = @"YOU FEEL NIMBLER"
     else
-        dexterity = subtract_stat(dexterity, amount)
+        subtract_dexterity(amount)
         feeling = @"YOU FEEL CLUMSIER"
 
     action = ACT_DRAW_HUD
-    if strength == 0 || intelligence == 0 || dexterity == 0
-        in_battle = false
-        game_over = true
-        show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
-    else
-        show_message(@"YOU DRINK FROM THE POOL", feeling, NO_TEXT)
+    show_message(@"YOU DRINK FROM THE POOL", feeling, NO_TEXT)
 
 //ConE1 o_map/Other_11.gml: 54 random probes, one strength per gaze.
 fn gaze_orb()
-    strength = subtract_stat(strength, 1)
+    subtract_strength(1)
     action = ACT_DRAW_HUD
 
     Bool found = false
@@ -570,17 +574,12 @@ fn gaze_orb()
             found = true
         attempts += 1
 
-    if strength == 0
-        in_battle = false
-        game_over = true
-        show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
-    else
-        CCC/text result = @"YOU SEE NOTHING"
-        if found
-            result = @"YOU SEE NUMBERS: 0, 0, 0"
-        show_message(@"YOU GAZE INTO THE ORB", result, @"AND FEEL SLIGHTLY WEAKER")
-        if found
-            show_message_digits(TEXT_LINE2_ADDR + 17, x + 1, y + 1, z + 1)
+    CCC/text result = @"YOU SEE NOTHING"
+    if found
+        result = @"YOU SEE NUMBERS: 0, 0, 0"
+    show_message(@"YOU GAZE INTO THE ORB", result, @"AND FEEL SLIGHTLY WEAKER")
+    if found
+        show_message_digits(TEXT_LINE2_ADDR + 17, x + 1, y + 1, z + 1)
 
 fn shop_stat_name() CCC/text
     if shop_selection == 1
@@ -652,7 +651,7 @@ fn reduce_damage(U damage, U divisor) U
     return result
 
 fn hurt_player(U damage)
-    strength = subtract_stat(strength, damage)
+    subtract_strength(damage)
 
 fn enemy_attack() CCC/text
     if randb(80) < 40 + dexterity
@@ -719,12 +718,7 @@ fn player_attack(Bool spell)
     CCC/text line2 = enemy_attack()
 
     action = ACT_DRAW_HUD
-    if strength == 0
-        in_battle = false
-        game_over = true
-        show_message(@"GAME OVER", NO_TEXT, NO_TEXT)
-    else
-        show_message(line1, line2, NO_TEXT)
+    show_message(line1, line2, NO_TEXT)
 
 fn activate_current_cell()
     U cell = map[player_cell_index()] & CELL_TYPE
@@ -757,8 +751,6 @@ fn pads_level()
         return
     if process_cell
         process_current_cell()
-        return
-    if game_over
         return
 
     U pressed = pads[0].pressed

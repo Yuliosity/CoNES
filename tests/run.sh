@@ -28,6 +28,7 @@ for test in \
     tests/orbs.lua \
     tests/equipment.lua \
     tests/battle.lua \
+    tests/game-over.lua \
     tests/vblank.lua \
     tests/vblank-lamp.lua \
     tests/lamp-revisit.lua \

@@ -73,18 +73,45 @@ vars /player
     U intelligence = 20
     U dexterity = 20
     Bool in_battle = false
-    Bool game_over = false
+    Bool game_over_active = false
     Bool in_shop = false
     U shop_selection = 0
 
 nmi main_nmi()
-//    ppu_upload_oam(0)
     redraw()
     ppu_reset_scroll(0, 0)
     ppu_upload_oam_poll_pads(0)
     {PPUCTRL}(%10001000)
     {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
-//    poll_pads()
+
+//No gameplay RAM is needed; the existing nametable and hardware OAM remain intact.
+nmi game_over_nmi()
+    ppu_reset_scroll(0, 0)
+    {PPUCTRL}(%10001000)
+    {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
+    poll_pads()
+
+mode game_over()
+: nmi game_over_nmi
+    game_over_active = true
+    {PPUCTRL}(0)
+    {PPUMASK}(0)
+    draw_text(TEXT_LINE1_ADDR, @"GAME OVER", 0, 30, 9)
+    draw_text(TEXT_LINE2_ADDR, @"PRESS A TO RESTART", 0, 30, 18)
+    draw_text(TEXT_LINE3_ADDR, NO_TEXT, 0, 30, 0)
+    ppu_reset_scroll(0, 0)
+    {PPUCTRL}(PPUCTRL_NMI_ON)
+
+    Bool can_restart = false
+    while true
+        update_pads()
+        if pads[0].held & BUTTON_A
+            if can_restart && (pads[0].pressed & BUTTON_A)
+                goto mode main()
+                : preserves
+        else
+            can_restart = true
+        nmi
 
 mode main() 
 : nmi main_nmi

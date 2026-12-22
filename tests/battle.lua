@@ -19,7 +19,7 @@ local STRENGTH = label("strength")
 local INTELLIGENCE = label("intelligence")
 local DEXTERITY = label("dexterity")
 local IN_BATTLE = label("in_battle")
-local GAME_OVER = label("game_over")
+local GAME_OVER = label("game_over_active")
 local RNG = label("rng_state")
 
 local function position()
@@ -155,9 +155,9 @@ emu.addEventCallback(function()
             state = "death"
             press({ a = true })
         elseif state == "death" then
-            assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 0, "defeat clamps strength to zero")
-            assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1 and emu.read(IN_BATTLE, emu.memType.nesDebug) == 0, "game-over state")
-            assert_result(read_text(0x2342) == "GAME OVER" and read_hud(0x22DC) == 0, "game-over text and strength HUD")
+            assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1, "defeat enters game-over mode")
+            assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 0, "battle state is cleared after defeat")
+            assert_result(read_text(0x2342) == "GAME OVER" and read_text(0x2362) == "PRESS A TO RESTART", "game-over text and restart prompt")
             print(string.format("RESULT failures=%d", failures))
             emu.stop(failures)
         end

@@ -20,7 +20,7 @@ local DEXTERITY = label("dexterity")
 local WEAPON = label("weapon")
 local ARMOR = label("armor")
 local IN_BATTLE = label("in_battle")
-local GAME_OVER = label("game_over")
+local GAME_OVER = label("game_over_active")
 
 local function press(buttons)
     held = buttons
