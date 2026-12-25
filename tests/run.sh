@@ -21,6 +21,7 @@ for test in \
     tests/books.lua \
     tests/curses.lua \
     tests/curse-exploration.lua \
+    tests/hidden-revisit.lua \
     tests/curse-combat.lua \
     tests/curse-weakness.lua \
     tests/vendors.lua \

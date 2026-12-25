@@ -34,6 +34,7 @@ ct U POOL = $09
 ct U COIN = $24
 ct U FLARE = $28
 ct U LAMP = UNIQUE_ITEM | 7
+ct U HIDDEN_TILE = $2E
 
 fn is_final_boss(U cell) Bool
 : +inline

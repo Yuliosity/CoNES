@@ -197,11 +197,17 @@ fn cell_tile_for_floor(U cell, U floor) U
 fn current_cell_tile(U cell) U
     return cell_tile_for_floor(cell, player_z)
 
+fn displayed_cell_tile(U index, U floor) U
+    U cell = map[index]
+    if visible_debug || (cell & CELL_KNOWN)
+        return cell_tile_for_floor(cell & CELL_TYPE, floor)
+    return HIDDEN_TILE
+
 fn show_current_cell()
     U current = U(player_y * 6) + player_x
     if icon_valid && icon_floor == player_z && icon_map_index != current
         U previous = U(icon_floor * 36) + icon_map_index
-        render_cell(cell_addr()[icon_map_index], cell_tile_for_floor(map[previous] & CELL_TYPE, icon_floor))
+        render_cell(cell_addr()[icon_map_index], displayed_cell_tile(previous, icon_floor))
     render_attributes()
     action = ACT_DRAW_ICON
 
@@ -225,11 +231,7 @@ fn show_current_icon()
 fn prepare_floor_tiles()
     U offset = floor_offset()[player_z]
     for U i = 0; i < 36; i += 1
-        U cell = map[offset + i]
-        if visible_debug || (cell & CELL_KNOWN)
-            floor_tile_buffer[i] = current_cell_tile(cell & CELL_TYPE)
-        else
-            floor_tile_buffer[i] = $2E
+        floor_tile_buffer[i] = displayed_cell_tile(offset + i, player_z)
 
 fn render_floor_row(U first)
     ppu_set_addr(cell_addr()[first])
