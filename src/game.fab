@@ -422,6 +422,7 @@ fn use_flare()
 fn open_chest()
     U i = player_cell_index()
     map[i] &= CELL_KNOWN
+    update_commands(EMPTY)
     queue_current_redraw(false)
 
     U outcome = randb(7)
@@ -504,6 +505,7 @@ fn subtract_dexterity(U amount)
 fn read_book()
     U i = player_cell_index()
     map[i] &= CELL_KNOWN
+    update_commands(EMPTY)
     queue_current_redraw(false)
 
     U outcome = randb(7)

@@ -17,6 +17,7 @@ for test in \
     tests/monster-names.lua \
     tests/monster-tiles.lua \
     tests/commands.lua \
+    tests/consumed-commands.lua \
     tests/current-icon.lua \
     tests/books.lua \
     tests/curses.lua \
