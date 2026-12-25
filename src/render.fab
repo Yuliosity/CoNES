@@ -214,14 +214,14 @@ fn displayed_cell_tile(U index, U floor) U
 fn show_current_cell()
     U current = U(player_y * 6) + player_x
     if icon_valid && icon_floor == player_z && icon_map_index != current
-        U previous = U(icon_floor * 36) + icon_map_index
+        U previous = floor_offset()[icon_floor] + icon_map_index
         render_cell(cell_addr()[icon_map_index], displayed_cell_tile(previous, icon_floor))
     render_attributes()
     action = ACT_DRAW_ICON
 
 fn show_current_icon()
     U current = U(player_y * 6) + player_x
-    U index = current + U(player_z * 36)
+    U index = current + floor_offset()[player_z]
     U cell = map[index] & CELL_TYPE
     render_cell(cell_addr()[current], 0)
     render_cell(CURRENT_ICON_ADDR, current_cell_tile(cell))

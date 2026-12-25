@@ -115,7 +115,7 @@ fn dec_wrap(U val) U
 
 fn player_cell_index() U
 : +inline
-    return U(player_z * 36) + U(player_y * 6) + player_x
+    return floor_offset()[player_z] + U(player_y * 6) + player_x
 
 fn map_memory_blocked() Bool
 : +inline

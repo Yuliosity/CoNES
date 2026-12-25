@@ -240,7 +240,7 @@ fn gaze_orb()
         x = randb(6)
         y = randb(6)
         z = randb(6)
-        U cell = map[U(z * 36) + U(y * 6) + x] & CELL_TYPE
+        U cell = map[floor_offset()[z] + U(y * 6) + x] & CELL_TYPE
         if cell >= UNIQUE_ITEM && cell < LAMP
             found = true
         attempts += 1
