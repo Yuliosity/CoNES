@@ -1,0 +1,96 @@
+//Current-cell activation and controller input.
+
+fn activate_current_cell()
+    U cell = map[player_cell_index()] & CELL_TYPE
+    if cell == STAIRS_UP
+        player_z = inc_wrap(player_z)
+        visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU WENT UPSTAIRS", NO_TEXT, NO_TEXT)
+    else if cell == STAIRS_DOWN
+        player_z = dec_wrap(player_z)
+        visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU WENT DOWNSTAIRS", NO_TEXT, NO_TEXT)
+    else if cell == CHEST
+        open_chest()
+    else if cell == BOOK
+        read_book()
+    else if cell == VENDOR
+        open_vendor()
+    else if cell == ORB
+        gaze_orb()
+    else if cell == POOL
+        drink_pool()
+    else
+        show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
+
+fn pads_level()
+    //Do not move or process another cell while the PPU is busy.
+    if action != ACT_NOTHING || attributes_pending || inventory_dirty != 0 || commands_dirty != 0 || message_line != 0
+        return
+    if process_cell
+        process_current_cell()
+        return
+
+    U pressed = pads[0].pressed
+    if in_shop
+        if pressed & BUTTON_A
+            buy_potion()
+        else if pressed & BUTTON_B
+            leave_shop()
+        else if pressed & BUTTON_RIGHT || pressed & BUTTON_DOWN
+            shop_selection += 1
+            if shop_selection > 2
+                shop_selection = 0
+            show_shop_menu()
+        else if pressed & BUTTON_LEFT || pressed & BUTTON_UP
+            if shop_selection == 0
+                shop_selection = 2
+            else
+                shop_selection -= 1
+            show_shop_menu()
+        return
+
+    if in_battle
+        if pressed & BUTTON_A
+            player_attack(false)
+        else if pressed & BUTTON_B
+            player_attack(true)
+        return
+
+    if pressed & BUTTON_A
+        if pads[0].held & BUTTON_SELECT
+            //Debug: show/hide every cell.
+            visible_debug = !visible_debug
+            queue_draw_floor()
+        else
+            activate_current_cell()
+    else if pressed & BUTTON_B
+        use_flare()
+    else if pressed & BUTTON_UP
+        if pads[0].held & BUTTON_SELECT
+            //Debug: move between floors.
+            player_z = dec_wrap(player_z)
+            visit_new_floor()
+        else
+            player_y = dec_wrap(player_y)
+            set_player_y()
+            visit_current_cell()
+    else if pressed & BUTTON_DOWN
+        if pads[0].held & BUTTON_SELECT
+            //Debug: move between floors.
+            player_z = inc_wrap(player_z)
+            visit_new_floor()
+        else
+            player_y = inc_wrap(player_y)
+            set_player_y()
+            visit_current_cell()
+    else if pressed & BUTTON_LEFT
+        player_x = dec_wrap(player_x)
+        set_player_x()
+        visit_current_cell()
+    else if pressed & BUTTON_RIGHT
+        player_x = inc_wrap(player_x)
+        set_player_x()
+        visit_current_cell()

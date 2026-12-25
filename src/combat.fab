@@ -1,0 +1,113 @@
+//Monster data and turn-based combat.
+
+//Monster names from ConE1/objects/o_init/Alarm_0.gml, indexed by full type.
+ct fn monster_names() CCC/text[17]
+    CCC/text[17] res = CCC/text[17](
+        @"GOBLIN", @"IMP", @"SKELETON", @"RAT",
+        @"SNAKE", @"GREMLIN", @"KOBOLD", @"ZOMBIE",
+        @"DRIDER", @"HYDRAL", @"ORC", @"VAMPIRE",
+        @"CHIMERA", @"OGRE", @"ENCHARMOR", @"DRAGON", @"NIKOLAI")
+    return res
+
+fn cell_monster_type(U cell) U
+    if is_final_boss(cell)
+        return 16
+    return ((player_z & 1) << 3) | ((cell >> 3) & 7)
+
+fn cell_monster_hp(U cell) U
+    if is_final_boss(cell)
+        return (cell & $0F) + 1
+    return (cell & 7) + 1
+
+fn cell_monster_attack(U cell) U
+    U type = cell_monster_type(cell)
+    if type == 16
+        return 27
+    return 1 + (type >> 1) + U((player_z + 1) * 2)
+
+fn cell_monster_iq(U cell) U
+    return cell_monster_type(cell) << 1
+
+fn store_monster_hp(U i, U cell, U hp)
+    U known = map[i] & CELL_KNOWN
+    if is_final_boss(cell)
+        map[i] = known | FINAL_BOSS_CLASS | ((hp - 1) & $0F)
+    else
+        map[i] = known | (cell & $78) | ((hp - 1) & 7)
+
+fn reduce_damage(U damage, U divisor) U
+    U result = 0
+    while damage >= divisor
+        damage -= divisor
+        result += 1
+    return result
+
+fn hurt_player(U damage)
+    subtract_strength(damage)
+
+fn enemy_attack() CCC/text
+    if randb(80) < 40 + dexterity
+        return @"IT MISSED YOU"
+    U damage = randb(cell_monster_attack(map[player_cell_index()] & CELL_TYPE))
+    damage = reduce_damage(damage, armor + 1)
+    if damage == 0
+        damage = 1
+    hurt_player(damage)
+    return @"IT HITS YOU"
+
+fn player_attack(Bool spell)
+    U i = player_cell_index()
+    U cell = map[i] & CELL_TYPE
+    U hp = cell_monster_hp(cell)
+    U type = cell_monster_type(cell)
+    U accuracy = dexterity
+    if spell
+        accuracy = intelligence
+
+    U damage = 0
+    CCC/text line1
+    if !spell && (curses & CURSE_BOOKSTUCK)
+        line1 = @"HANDS TRAPPED BY BOOK"
+    else if randb(40) < accuracy
+        if spell
+            damage = 1 + (intelligence >> 2) + randb(6)
+            line1 = @"YOUR SPELL HITS"
+        else
+            damage = 1 + weapon + (strength >> 3) + randb(4)
+            line1 = @"YOU HIT A MONSTER"
+    else
+        if spell
+            line1 = @"YOUR SPELL FAILED"
+        else
+            line1 = @"YOU MISSED A MONSTER"
+
+    if !spell && damage > 1 && (curses & CURSE_UNLUCKY)
+        damage = 1 + randb(damage)
+
+    if damage >= hp && damage != 0
+        map[i] &= CELL_KNOWN
+        in_battle = false
+        update_commands(EMPTY)
+        queue_current_redraw(false)
+
+        U reward = 1 + randb(type + 1)
+        add_gold(reward)
+        if type == 16
+            line1 = @"NIKOLAI WAS DEFEATED"
+        else
+            line1 = @"YOU DEFEATED A MONSTER"
+        if reward > 9
+            show_message(line1, @"YOU GET 00 GOLD", NO_TEXT)
+            show_message_number2(TEXT_LINE2_ADDR + 8, reward)
+        else
+            show_message(line1, @"YOU GET 0 GOLD", NO_TEXT)
+            show_message_number(TEXT_LINE2_ADDR + 8, reward)
+        return
+
+    if damage != 0
+        store_monster_hp(i, cell, hp - damage)
+
+    CCC/text line2 = enemy_attack()
+
+    action = ACT_DRAW_HUD
+    show_message(line1, line2, NO_TEXT)

@@ -1,0 +1,143 @@
+//Room entry, commands, automatic cell effects, and flares.
+
+//Command labels follow the interface_text mapping in o_map/Draw_0.gml.
+fn update_commands(U cell)
+    if cell == STAIRS_DOWN
+        set_commands(@"GO DOWN", @"FLARE")
+    else if cell == STAIRS_UP
+        set_commands(@"GO UP", @"FLARE")
+    else if cell == CHEST
+        set_commands(@"OPEN", @"FLARE")
+    else if cell == BOOK
+        set_commands(@"READ", @"FLARE")
+    else if cell == SINKHOLE
+        set_commands(@"FALLING", @"FLARE")
+    else if cell == POOL
+        set_commands(@"DRINK", @"FLARE")
+    else if cell == WARP
+        set_commands(@"WARPING", @"FLARE")
+    else if cell == ORB
+        set_commands(@"GAZE", @"FLARE")
+    else if cell == VENDOR
+        set_commands(@"TRADE", @"FLARE")
+    else if is_hostile(cell)
+        set_commands(@"FIGHT", @"CAST")
+    else
+        set_commands(NO_TEXT, @"FLARE")
+
+fn visit_current_cell()
+    update_commands(map[player_cell_index()] & CELL_TYPE)
+    Bool current_revealed = set_visible()
+    process_cell = true
+    queue_current_redraw(current_revealed)
+
+fn visit_new_floor()
+    update_commands(map[player_cell_index()] & CELL_TYPE)
+    set_visible()
+    process_cell = true
+    if artefacts & $80
+        illuminate_lamp()
+    queue_draw_floor()
+
+//Automatic cell effects from ConE1/objects/o_map/Other_10.gml.
+fn process_current_cell()
+    process_cell = false
+    if curses & CURSE_WEAK
+        weak_count += 1
+        if weak_count == 20
+            weak_count = 0
+            subtract_strength(1)
+            action = ACT_DRAW_HUD
+
+    Bool describe = !suppress_description
+    suppress_description = false
+    U i = player_cell_index()
+    U cell = map[i] & CELL_TYPE
+    if is_hostile(cell)
+        in_battle = true
+        if curses & CURSE_LETHARGIC
+            describe = false
+            CCC/text outcome = enemy_attack()
+            action = ACT_DRAW_HUD
+            show_message(@"YOU STUMBLE UPON", monster_names()[cell_monster_type(cell)], outcome)
+
+    if cell == WARP
+        player_x = randb(6)
+        player_y = randb(6)
+        player_z = randb(6)
+        set_player_x()
+        set_player_y()
+        visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU ARE BEING TELEPORTED", NO_TEXT, NO_TEXT)
+        return
+    else if cell == SINKHOLE
+        player_z = dec_wrap(player_z)
+        visit_new_floor()
+        suppress_description = true
+        show_message(@"YOU FALL INTO A SINKHOLE", NO_TEXT, NO_TEXT)
+        return
+
+    Bool collected = false
+    if cell == COIN
+        U amount = 1 + randb(5)
+        add_gold(amount)
+        show_message(@"YOU FOUND 0 GOLD", NO_TEXT, NO_TEXT)
+        show_message_number(TEXT_LINE1_ADDR + 10, amount)
+        collected = true
+    else if cell == FLARE
+        U amount = 1 + randb(3)
+        add_flares(amount)
+        if amount == 1
+            show_message(@"YOU FOUND 0 FLARE", NO_TEXT, NO_TEXT)
+        else
+            show_message(@"YOU FOUND 0 FLARES", NO_TEXT, NO_TEXT)
+        show_message_number(TEXT_LINE1_ADDR + 10, amount)
+        collected = true
+    else if (cell & $70) == UNIQUE_ITEM
+        U type = cell & 7
+        U bit = type_bit(type)
+        Bool was_cursed = (curses & bit) != 0
+        collect_inventory_item(type)
+        curses &= ~bit
+        if type == 7
+            show_message(@"YOU FOUND A LAMP", @"IT ILLUMINATES ROOMS", @"AROUND YOU")
+        else if type == 6 && (curses & CURSES_SIGN_CLEARS)
+            curses &= ~CURSES_SIGN_CLEARS
+            show_message(@"YOU FOUND AN ARTEFACT", @"IT CURES EVERYTHING", NO_TEXT)
+        else if was_cursed
+            show_message(@"YOU FOUND AN ARTEFACT", @"YOU ARE NO LONGER", curse_names()[type + 1])
+        else
+            show_message(@"YOU FOUND AN ARTEFACT", artefact_names()[type], NO_TEXT)
+        collected = true
+
+    if collected
+        map[i] &= CELL_KNOWN //Clear the contents without changing map memory.
+        queue_current_redraw(false)
+    else if describe
+        describe_cell(cell)
+
+fn use_flare()
+    if flares == 0
+        show_message(@"YOU HAVE NO FLARES", NO_TEXT, NO_TEXT)
+        return
+    flares -= 1
+    action = ACT_DRAW_HUD
+    if map_memory_blocked()
+        show_message(@"FLARES ARE USELESS NOW", NO_TEXT, NO_TEXT)
+        return
+    show_message(@"YOU LIGHT A FLARE", NO_TEXT, NO_TEXT)
+
+    U left = dec_wrap(player_x)
+    U right = inc_wrap(player_x)
+    U up = dec_wrap(player_y)
+    U down = inc_wrap(player_y)
+    reveal_cell(left, player_y)
+    reveal_cell(right, player_y)
+    reveal_cell(player_x, up)
+    reveal_cell(player_x, down)
+    reveal_cell(left, up)
+    reveal_cell(left, down)
+    reveal_cell(right, up)
+    reveal_cell(right, down)
+    queue_draw_floor()

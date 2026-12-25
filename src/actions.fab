@@ -1,0 +1,308 @@
+//Inventory, curses, player stats, and interactive room actions.
+
+fn add_gold(U amount)
+    if gold > 99 - amount
+        gold = 99
+    else
+        gold += amount
+
+fn add_flares(U amount)
+    if flares > 99 - amount
+        flares = 99
+    else
+        flares += amount
+
+ct fn artefact_names() CCC/text[8]
+    CCC/text[8] res = CCC/text[8](
+        @"OPAL", @"PEARL", @"RUBY", @"DIAMOND",
+        @"EMERALD", @"BLUE FIRE", @"GOLDSIGN", @"LAMP")
+    return res
+
+ct fn curse_names() CCC/text[7]
+    CCC/text[7] res = CCC/text[7](
+        @"HERETIC", @"BLIND", @"FORGETFUL", @"LETHARGIC",
+        @"WEAK", @"UNLUCKY", @"BOOKSTUCK")
+    return res
+
+ct fn curse_messages() CCC/text[7]
+    CCC/text[7] res = CCC/text[7](
+        @"NOW YOU ARE HERETIC", @"NOW YOU ARE BLIND",
+        @"NOW YOU ARE FORGETFUL", @"NOW YOU ARE LETHARGIC",
+        @"NOW YOU ARE WEAK", @"NOW YOU ARE UNLUCKY", @"NOW YOU ARE BOOKSTUCK")
+    return res
+
+ct fn protection_messages() CCC/text[7]
+    CCC/text[7] res = CCC/text[7](
+        @"AN OPAL PROTECTS YOU", @"A PEARL PROTECTS YOU",
+        @"A RUBY PROTECTS YOU", @"A DIAMOND PROTECTS YOU",
+        @"AN EMERALD PROTECTS YOU", @"A BLUE FIRE PROTECTS YOU",
+        @"A SIGN PROTECTS YOU")
+    return res
+
+//Room descriptions use the English text from ConE1/objects/o_init/Alarm_0.gml.
+fn describe_cell(U cell)
+    if cell == EMPTY
+        show_message(@"THIS ROOM IS EMPTY", NO_TEXT, NO_TEXT)
+    else if cell == STAIRS_DOWN
+        show_message(@"YOU CAN GO DOWNSTAIRS", NO_TEXT, NO_TEXT)
+    else if cell == STAIRS_UP
+        show_message(@"YOU CAN GO UPSTAIRS", NO_TEXT, NO_TEXT)
+    else if cell == CHEST
+        show_message(@"YOU FOUND AN ANCIENT CHEST", NO_TEXT, NO_TEXT)
+    else if cell == BOOK
+        show_message(@"YOU FOUND A BOOK", NO_TEXT, NO_TEXT)
+    else if cell == POOL
+        show_message(@"YOU FOUND A POOL", NO_TEXT, NO_TEXT)
+    else if cell == ORB
+        show_message(@"YOU FOUND A CRYSTAL ORB", NO_TEXT, NO_TEXT)
+    else if cell == VENDOR
+        show_message(@"YOU ENCOUNTER A VENDOR", NO_TEXT, NO_TEXT)
+    else if is_hostile(cell)
+        show_message(@"YOU ENCOUNTER", monster_names()[cell_monster_type(cell)], @"IT LOOKS AGGRESSIVE")
+    else
+        show_message(@"???", NO_TEXT, NO_TEXT)
+
+fn type_bit(U type) U
+    U bit = 1
+    for U i = 0; i < type; i += 1
+        bit <<= 1
+    return bit
+
+fn collect_inventory_item(U type)
+    U bit = type_bit(type)
+    artefacts |= bit
+    inventory_dirty |= bit
+
+//Return the third message line; the caller retains its chest/book text.
+fn apply_curse(U curse) CCC/text
+    //ConE1 curse IDs are one higher than this port's artefact/inventory IDs.
+    U type = curse - 1
+    U bit = type_bit(type)
+    if artefacts & bit
+        return protection_messages()[type]
+    if curse != 6 && (artefacts & GOLDSIGN_BIT)
+        return protection_messages()[6]
+
+    curses |= bit
+    if curse == 1
+        forget_map()
+    return curse_messages()[curse]
+
+fn open_chest()
+    U i = player_cell_index()
+    map[i] &= CELL_KNOWN
+    update_commands(EMPTY)
+    queue_current_redraw(false)
+
+    U outcome = randb(7)
+    U amount = 0
+    Bool wide_number = false
+    CCC/text line2 = NO_TEXT
+    CCC/text line3 = NO_TEXT
+
+    if outcome == 0
+        //Explosion damage will be added with player stats.
+        line2 = @"IT EXPLODES"
+    else if outcome == 1
+        if weapon < 3
+            weapon += 1
+            set_equipment_sprites()
+            line2 = @"YOU FIND A BETTER WEAPON"
+        else
+            amount = 10 + randb(11)
+            add_gold(amount)
+            line2 = @"INSIDE YOU FIND 00 GOLD"
+            wide_number = true
+    else if outcome == 2
+        if armor < 3
+            armor += 1
+            set_equipment_sprites()
+            line2 = @"YOU FIND A BETTER ARMOUR"
+        else
+            amount = 10 + randb(11)
+            add_gold(amount)
+            line2 = @"INSIDE YOU FIND 00 GOLD"
+            wide_number = true
+    else if outcome == 3
+        line2 = @"THIS CHEST IS CURSED"
+        line3 = apply_curse(1 + randb(4))
+    else if outcome == 4
+        amount = 1 + randb(6)
+        add_gold(amount)
+        line2 = @"INSIDE YOU FIND 0 GOLD"
+    else
+        line2 = @"IT IS EMPTY"
+
+    show_message(@"YOU OPEN THE ANCIENT CHEST", line2, line3)
+    if amount != 0
+        if wide_number
+            show_message_number2(TEXT_LINE2_ADDR + 16, amount)
+        else
+            show_message_number(TEXT_LINE2_ADDR + 16, amount)
+
+fn add_stat(U value, U amount) U
+: +inline
+    //The champion's maximum STR/INT/DEX is 40.
+    value += amount
+    if value > 40
+        value = 40
+    return value
+
+fn subtract_stat(U value, U amount) U
+: +inline
+    if amount >= value
+        return 0
+    return value - amount
+
+fn game_over_if_dead(U value)
+    if value == 0
+        goto mode game_over()
+        : preserves
+
+fn subtract_strength(U amount)
+    strength = subtract_stat(strength, amount)
+    game_over_if_dead(strength)
+
+fn subtract_intelligence(U amount)
+    intelligence = subtract_stat(intelligence, amount)
+    game_over_if_dead(intelligence)
+
+fn subtract_dexterity(U amount)
+    dexterity = subtract_stat(dexterity, amount)
+    game_over_if_dead(dexterity)
+
+fn read_book()
+    U i = player_cell_index()
+    map[i] &= CELL_KNOWN
+    update_commands(EMPTY)
+    queue_current_redraw(false)
+
+    U outcome = randb(7)
+    CCC/text line2 = NO_TEXT
+    CCC/text line3 = NO_TEXT
+    if outcome == 0
+        strength = add_stat(strength, 5 + randb(6))
+        line2 = @"MANUAL OF STRENGTH"
+        line3 = @"STRENGTH INCREASED"
+    else if outcome == 1
+        intelligence = add_stat(intelligence, 5 + randb(6))
+        line2 = @"MANUAL OF INTELLIGENCE"
+        line3 = @"INTELLIGENCE INCREASED"
+    else if outcome == 2
+        dexterity = add_stat(dexterity, 5 + randb(6))
+        line2 = @"MANUAL OF DEXTERITY"
+        line3 = @"DEXTERITY INCREASED"
+    else if outcome == 3
+        line2 = @"THIS BOOK IS CURSED"
+        line3 = apply_curse(1 + randb(5))
+    else
+        line2 = @"IT IS SOME USELESS POETRY"
+
+    show_message(@"YOU READ THE BOOK", line2, line3)
+
+fn drink_pool()
+    U outcome = randb(6)
+    U amount = 1 + randb(5)
+    CCC/text feeling
+    if outcome == 0
+        strength = add_stat(strength, amount)
+        feeling = @"YOU FEEL STRONGER"
+    else if outcome == 1
+        subtract_strength(amount)
+        feeling = @"YOU FEEL WEAKER"
+    else if outcome == 2
+        intelligence = add_stat(intelligence, amount)
+        feeling = @"YOU FEEL SMARTER"
+    else if outcome == 3
+        subtract_intelligence(amount)
+        feeling = @"YOU FEEL DUMBER"
+    else if outcome == 4
+        dexterity = add_stat(dexterity, amount)
+        feeling = @"YOU FEEL NIMBLER"
+    else
+        subtract_dexterity(amount)
+        feeling = @"YOU FEEL CLUMSIER"
+
+    action = ACT_DRAW_HUD
+    show_message(@"YOU DRINK FROM THE POOL", feeling, NO_TEXT)
+
+//ConE1 o_map/Other_11.gml: 54 random probes, one strength per gaze.
+fn gaze_orb()
+    subtract_strength(1)
+    action = ACT_DRAW_HUD
+
+    Bool found = false
+    U attempts = 0
+    U x = 0
+    U y = 0
+    U z = 0
+    while attempts < 54 && !found
+        x = randb(6)
+        y = randb(6)
+        z = randb(6)
+        U cell = map[U(z * 36) + U(y * 6) + x] & CELL_TYPE
+        if cell >= UNIQUE_ITEM && cell < LAMP
+            found = true
+        attempts += 1
+
+    CCC/text result = @"YOU SEE NOTHING"
+    if found
+        result = @"YOU SEE NUMBERS: 0, 0, 0"
+    show_message(@"YOU GAZE INTO THE ORB", result, @"AND FEEL SLIGHTLY WEAKER")
+    if found
+        show_message_digits(TEXT_LINE2_ADDR + 17, x + 1, y + 1, z + 1)
+
+fn shop_stat_name() CCC/text
+    if shop_selection == 1
+        return @"INTELLIGENCE"
+    else if shop_selection == 2
+        return @"DEXTERITY"
+    return @"STRENGTH"
+
+fn shop_increased_text() CCC/text
+    if shop_selection == 1
+        return @"INTELLIGENCE INCREASED"
+    else if shop_selection == 2
+        return @"DEXTERITY INCREASED"
+    return @"STRENGTH INCREASED"
+
+fn show_shop_menu()
+    show_message(@"POTION 3 PTS 10 GOLD", shop_stat_name(), @"A BUY B LEAVE")
+
+fn open_vendor()
+    if gold < 10
+        show_message(@"SORRY", @"YOU ARE TOO POOR", NO_TEXT)
+        return
+    in_shop = true
+    shop_selection = 0
+    set_commands(@"BUY", @"LEAVE")
+    show_shop_menu()
+
+fn buy_potion()
+    if gold < 10
+        show_message(@"SORRY", @"YOU ARE TOO POOR", NO_TEXT)
+        return
+
+    U value = strength
+    if shop_selection == 1
+        value = intelligence
+    else if shop_selection == 2
+        value = dexterity
+    if value >= 40
+        show_message(@"THIS STAT IS FULL", shop_stat_name(), NO_TEXT)
+        return
+
+    gold -= 10
+    if shop_selection == 0
+        strength = add_stat(strength, 3)
+    else if shop_selection == 1
+        intelligence = add_stat(intelligence, 3)
+    else
+        dexterity = add_stat(dexterity, 3)
+    action = ACT_DRAW_HUD
+    show_message(@"YOU BOUGHT A POTION", shop_increased_text(), NO_TEXT)
+
+fn leave_shop()
+    in_shop = false
+    update_commands(VENDOR)
+    describe_cell(VENDOR)

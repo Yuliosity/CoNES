@@ -1,0 +1,174 @@
+//Castle generation, coordinates, visibility, and map redraw requests.
+
+//Return an empty cell on a floor, or NO_EMPTY_CELL if the floor is full.
+fn random_empty_cell(U z) U
+    U offset = floor_offset()[z]
+    for U tries = 0; tries < 100; tries += 1
+        U i = randb(36)
+        if map[offset + i] == EMPTY
+            return i
+    //Do not let an unlucky random sequence lose a required object.
+    for U i = 0; i < 36; i += 1
+        if map[offset + i] == EMPTY
+            return i
+    return NO_EMPTY_CELL
+
+//Return an empty cell anywhere in the castle, or NO_EMPTY_MAP_CELL if full.
+fn random_empty_map_cell() U
+    for U tries = 0; tries < 100; tries += 1
+        U i = randb(216)
+        if map[i] == EMPTY
+            return i
+    for U i = 0; i < 216; i += 1
+        if map[i] == EMPTY
+            return i
+    return NO_EMPTY_MAP_CELL
+
+//ConE1 map_set_if_empty: make one probe and leave the floor unchanged if occupied.
+fn place_on_floor_once(U z, U cell)
+    U offset = floor_offset()[z]
+    U i = randb(36)
+    if map[offset + i] == EMPTY
+        map[offset + i] = cell
+
+//ConE1 map_set_if_empty_guaranteed: try 100 times, with no fallback if all fail.
+fn place_on_floor_with_retries(U z, U cell)
+    U offset = floor_offset()[z]
+    for U tries = 0; tries < 100; tries += 1
+        U i = randb(36)
+        if map[offset + i] == EMPTY
+            map[offset + i] = cell
+            return
+
+fn place_in_castle(U cell)
+    U i = random_empty_map_cell()
+    if i != NO_EMPTY_MAP_CELL
+        map[i] = cell
+
+//Stairs share X/Y on adjacent floors, including the wrap from floor 6 to 1.
+fn place_stair_pair(U z)
+    U next_z = z + 1
+    if next_z == 6
+        next_z = 0
+    U offset = floor_offset()[z]
+    U next_offset = floor_offset()[next_z]
+    //The original checks tries > 200 after each probe, allowing 201 attempts.
+    for U tries = 0; tries <= 200; tries += 1
+        U i = randb(36)
+        if map[offset + i] == EMPTY && map[next_offset + i] == EMPTY
+            map[offset + i] = STAIRS_UP
+            map[next_offset + i] = STAIRS_DOWN
+            return
+
+//Map layout follows ConE1/objects/o_map/Create_0.gml.
+fn generate_map()
+    for U i = 0; i < 216; i += 1
+        U roll = randb(16)
+        if roll < 5
+            U monster = randb(8)
+            map[i] = MONSTER | (monster << 3) | monster
+        else if roll == 5
+            map[i] = CHEST
+        else if roll == 6
+            map[i] = BOOK
+        else if roll == 7
+            map[i] = COIN
+        else if roll == 8
+            map[i] = FLARE
+        else
+            map[i] = EMPTY
+
+    //Eight unique items, identified by bits 0-2, and one final boss.
+    for U i = 0; i < 8; i += 1
+        place_in_castle(UNIQUE_ITEM | i)
+    place_in_castle(FINAL_BOSS)
+
+    //Attempt two linked stair pairs per floor; failed probes are skipped as in ConE1.
+    for U pair = 0; pair < 2; pair += 1
+        for U z = 0; z < 6; z += 1
+            place_stair_pair(z)
+
+    for U z = 0; z < 6; z += 1
+        place_on_floor_with_retries(z, VENDOR)
+        place_on_floor_with_retries(z, VENDOR)
+        place_on_floor_once(z, ORB)
+        place_on_floor_once(z, POOL)
+
+    U warp_count = 1 + randb(2)
+    U sinkhole_count = 1 + randb(2)
+    for U z = 0; z < 6; z += 1
+        for U i = 0; i < warp_count; i += 1
+            place_on_floor_once(z, WARP)
+        for U i = 0; i < sinkhole_count; i += 1
+            place_on_floor_once(z, SINKHOLE)
+
+fn inc_wrap(U val) U
+    val += 1
+    if val > 5
+        val = 0
+    return val
+
+fn dec_wrap(U val) U
+    if val == 0
+        val = 6
+    return val - 1
+
+fn player_cell_index() U
+: +inline
+    return U(player_z * 36) + U(player_y * 6) + player_x
+
+fn map_memory_blocked() Bool
+: +inline
+    return (curses & (CURSE_BLIND | CURSE_FORGETFUL)) != 0
+
+fn set_visible() Bool
+: +inline
+    if map_memory_blocked()
+        return false
+    U i = player_cell_index()
+    Bool revealed = !(map[i] & CELL_KNOWN)
+    map[i] |= CELL_KNOWN
+    return revealed
+
+fn queue_draw_floor()
+    prepare_attributes()
+    prepare_floor_tiles()
+    to_redraw = 36
+    action = ACT_DRAW_FLOOR
+
+fn reveal_cell(U x, U y) Bool
+: +inline
+    if map_memory_blocked()
+        return false
+    U i = floor_offset()[player_z] + U(y * 6) + x
+    Bool revealed = !(map[i] & CELL_KNOWN)
+    map[i] |= CELL_KNOWN
+    return revealed
+
+fn illuminate_lamp() Bool
+    Bool revealed = reveal_cell(dec_wrap(player_x), player_y)
+    if reveal_cell(inc_wrap(player_x), player_y)
+        revealed = true
+    if reveal_cell(player_x, dec_wrap(player_y))
+        revealed = true
+    if reveal_cell(player_x, inc_wrap(player_y))
+        revealed = true
+    return revealed
+
+fn queue_current_redraw(Bool current_revealed)
+    if artefacts & $80
+        Bool neighbours_revealed = illuminate_lamp()
+        if neighbours_revealed || current_revealed
+            queue_draw_floor()
+        else
+            //Known rooms only need the previous cell restored and the icon updated.
+            prepare_attributes()
+            action = ACT_DRAW_CELL
+    else
+        prepare_attributes()
+        action = ACT_DRAW_CELL
+
+fn forget_map()
+    for U i = 0; i < NO_EMPTY_MAP_CELL; i += 1
+        map[i] &= ~CELL_KNOWN
+    queue_draw_floor()

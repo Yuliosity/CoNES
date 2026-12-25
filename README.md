@@ -13,7 +13,11 @@ This produces `cones.nes`, an NROM ROM.
 ## Source layout
 
 - `src/main.fab`: startup, NMI handler, and shared game state
-- `src/game.fab`: map generation, exploration, inventory, and actions
+- `src/map.fab`: castle generation, coordinates, visibility, and map redraw requests
+- `src/exploration.fab`: room entry, commands, automatic cell effects, and flares
+- `src/actions.fab`: inventory, curses, stats, and interactive room actions
+- `src/combat.fab`: monster data and turn-based battles
+- `src/input.fab`: current-cell activation and controller input
 - `src/render.fab`: nametable, attribute, HUD, and sprite rendering
 - `src/text.fab`: message and command text rendering
 - `src/cells.fab`: packed-cell definitions and lookup tables
