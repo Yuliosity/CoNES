@@ -19,7 +19,8 @@ ct U CELL_TYPE = $7F
 ct U MONSTER = $40
 ct U COLLECTABLE = $20
 ct U UNIQUE_ITEM = $30
-ct U FINAL_BOSS = $1F
+ct U FINAL_BOSS_CLASS = $10
+ct U FINAL_BOSS = FINAL_BOSS_CLASS | $0F
 ct U EMPTY = $00
 ct U CHEST = $01
 ct U BOOK = $02
@@ -33,6 +34,14 @@ ct U POOL = $09
 ct U COIN = $24
 ct U FLARE = $28
 ct U LAMP = UNIQUE_ITEM | 7
+
+fn is_final_boss(U cell) Bool
+: +inline
+    return (cell & $70) == FINAL_BOSS_CLASS
+
+fn is_hostile(U cell) Bool
+: +inline
+    return is_final_boss(cell) || (cell & MONSTER) != 0
 
 //Get the the NW tile of a cell.         
 //They are organized in 2x2 metatiles, so the rest are:

@@ -5,6 +5,7 @@ local held = {}
 local failures = 0
 local state = "normal_encounter"
 local gold_before = 0
+local boss_hp = 0
 local function label(name)
     return emu.getLabelAddress(name .. "@0").address
 end
@@ -63,6 +64,11 @@ end
 local function assert_result(ok, label)
     if not ok then failures = failures + 1 end
     print(string.format("%s %s", ok and "PASS" or "FAIL", label))
+end
+
+local function current_cell()
+    local x, y, z = position()
+    return emu.read(MAP + z * 36 + y * 6 + x, emu.memType.nesDebug) & 0x7F
 end
 
 local function current_empty()
@@ -128,6 +134,25 @@ emu.addEventCallback(function()
         elseif state == "boss_encounter" then
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "boss encounter starts battle")
             assert_result(read_hud(0x22D3) == 16 and read_hud(0x22F3) == 27 and read_hud(0x2313) == 32, "boss HP/AP/IQ HUD")
+            emu.write(STRENGTH, 20, emu.memType.nesMemory)
+            emu.write(DEXTERITY, 40, emu.memType.nesMemory)
+            emu.write(WEAPON, 0, emu.memType.nesMemory)
+            state = "boss_first_hit"
+            press({ a = true })
+        elseif state == "boss_first_hit" then
+            local cell = current_cell()
+            boss_hp = (cell & 0x0F) + 1
+            assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "boss survives first low-damage hit")
+            assert_result(cell >= 0x10 and cell <= 0x1F and boss_hp >= 10 and boss_hp <= 13, string.format("boss retains packed type and HP=%d cell=%02X", boss_hp, cell))
+            assert_result(read_hud(0x22D3) == boss_hp and read_hud(0x22F3) == 27 and read_hud(0x2313) == 32, "damaged boss HP/AP/IQ HUD")
+            state = "boss_second_hit"
+            press({ a = true })
+        elseif state == "boss_second_hit" then
+            local cell = current_cell()
+            local hp = (cell & 0x0F) + 1
+            assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "boss survives second low-damage hit")
+            assert_result(cell >= 0x10 and cell <= 0x1F and hp <= boss_hp - 3 and hp >= boss_hp - 6, string.format("second hit reads boss HP correctly: before=%d after=%d cell=%02X", boss_hp, hp, cell))
+            assert_result(read_hud(0x22D3) == hp and read_hud(0x22F3) == 27 and read_hud(0x2313) == 32, "second-hit boss HP/AP/IQ HUD")
             emu.write(INTELLIGENCE, 40, emu.memType.nesMemory)
             state = "boss_fight"
             press({ b = true })
@@ -136,6 +161,7 @@ emu.addEventCallback(function()
                 press({ b = true })
             else
                 check_reward("boss")
+                assert_result(read_text(0x2342) == "NIKOLAI WAS DEFEATED", "boss victory preserves Nikolai type")
                 assert_result(read_hud(0x22D3) == 0, "boss HUD clears after victory")
                 set_next_cell(0x40)
                 state = "counter_encounter"

@@ -176,7 +176,7 @@ fn update_commands(U cell)
         set_commands(@"GAZE", @"FLARE")
     else if cell == VENDOR
         set_commands(@"TRADE", @"FLARE")
-    else if cell == FINAL_BOSS || (cell & MONSTER)
+    else if is_hostile(cell)
         set_commands(@"FIGHT", @"CAST")
     else
         set_commands(NO_TEXT, @"FLARE")
@@ -244,12 +244,12 @@ ct fn protection_messages() CCC/text[7]
     return res
 
 fn cell_monster_type(U cell) U
-    if cell == FINAL_BOSS
+    if is_final_boss(cell)
         return 16
     return ((player_z & 1) << 3) | ((cell >> 3) & 7)
 
 fn cell_monster_hp(U cell) U
-    if cell == FINAL_BOSS
+    if is_final_boss(cell)
         return (cell & $0F) + 1
     return (cell & 7) + 1
 
@@ -280,7 +280,7 @@ fn describe_cell(U cell)
         show_message(@"YOU FOUND A CRYSTAL ORB", NO_TEXT, NO_TEXT)
     else if cell == VENDOR
         show_message(@"YOU ENCOUNTER A VENDOR", NO_TEXT, NO_TEXT)
-    else if cell == FINAL_BOSS || (cell & MONSTER)
+    else if is_hostile(cell)
         show_message(@"YOU ENCOUNTER", monster_names()[cell_monster_type(cell)], @"IT LOOKS AGGRESSIVE")
     else
         show_message(@"???", NO_TEXT, NO_TEXT)
@@ -330,7 +330,7 @@ fn process_current_cell()
     suppress_description = false
     U i = player_cell_index()
     U cell = map[i] & CELL_TYPE
-    if cell == FINAL_BOSS || (cell & MONSTER)
+    if is_hostile(cell)
         in_battle = true
         if curses & CURSE_LETHARGIC
             describe = false
@@ -638,10 +638,10 @@ fn leave_shop()
 
 fn store_monster_hp(U i, U cell, U hp)
     U known = map[i] & CELL_KNOWN
-    if cell & MONSTER
-        map[i] = known | (cell & $78) | ((hp - 1) & 7)
+    if is_final_boss(cell)
+        map[i] = known | FINAL_BOSS_CLASS | ((hp - 1) & $0F)
     else
-        map[i] = known | $10 | ((hp - 1) & $0F)
+        map[i] = known | (cell & $78) | ((hp - 1) & 7)
 
 fn reduce_damage(U damage, U divisor) U
     U result = 0

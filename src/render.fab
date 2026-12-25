@@ -42,7 +42,7 @@ fn draw_hud()
     draw_u2(DEXTERITY_ADDR, dexterity)
 
     U cell = map[player_cell_index()] & CELL_TYPE
-    if cell == FINAL_BOSS || (cell & MONSTER)
+    if is_hostile(cell)
         draw_u2(ENEMY_HP_ADDR, cell_monster_hp(cell))
         draw_u2(ENEMY_AP_ADDR, cell_monster_attack(cell))
         draw_u2(ENEMY_IQ_ADDR, cell_monster_iq(cell))
