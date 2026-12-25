@@ -43,7 +43,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 ## Implemented
 
 - Procedural 6×6×6 castle generation based on `ConE1/objects/o_map/Create_0.gml`
-- Two linked stair pairs per floor, seven unique artefacts, a lamp, and final-boss placement
+- Up to two linked stair pairs per floor, seven unique artefacts, a lamp, and final-boss placement
 - Safe starting position in an empty cell on floor 1
 - Incremental floor and cell rendering during vblank
 - Gold, flare, artefact, and lamp pickups
@@ -66,6 +66,18 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Turn-based monster and boss battles with player/enemy stat HUD
 - Central game-over mode with a clean A-button restart
 - Accurate GML monster names and all 16 CHR monster variants
+
+## Map-generation compatibility
+
+The default generation policy preserves the original GameMaker placement edge cases rather than repairing them:
+
+- Each stair pair allows 201 probes, matching the original `tries > 200` check, and is skipped if no shared empty cell is found.
+- Orb, pool, warp, and sinkhole placements make one random empty-cell probe each. A crowded floor can therefore have fewer than the requested number, including none.
+- Each vendor placement allows 100 probes with no fallback, matching `map_set_if_empty_guaranteed`; despite that helper's name, placement can still fail.
+
+Consequently, valid castles can lack optional rooms or stair pairs. These cases are retained for fidelity and documented for a possible future optional robust-generation setting, rather than being silently fixed.
+
+The port's unique-item/final-boss placement and safe-start fallback remain intentional differences from the original implementation.
 
 ## Still to port
 

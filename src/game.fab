@@ -24,10 +24,21 @@ fn random_empty_map_cell() U
             return i
     return NO_EMPTY_MAP_CELL
 
-fn place_on_floor(U z, U cell)
-    U i = random_empty_cell(z)
-    if i != NO_EMPTY_CELL
-        map[floor_offset()[z] + i] = cell
+//ConE1 map_set_if_empty: make one probe and leave the floor unchanged if occupied.
+fn place_on_floor_once(U z, U cell)
+    U offset = floor_offset()[z]
+    U i = randb(36)
+    if map[offset + i] == EMPTY
+        map[offset + i] = cell
+
+//ConE1 map_set_if_empty_guaranteed: try 100 times, with no fallback if all fail.
+fn place_on_floor_with_retries(U z, U cell)
+    U offset = floor_offset()[z]
+    for U tries = 0; tries < 100; tries += 1
+        U i = randb(36)
+        if map[offset + i] == EMPTY
+            map[offset + i] = cell
+            return
 
 fn place_in_castle(U cell)
     U i = random_empty_map_cell()
@@ -41,7 +52,8 @@ fn place_stair_pair(U z)
         next_z = 0
     U offset = floor_offset()[z]
     U next_offset = floor_offset()[next_z]
-    for U tries = 0; tries < 200; tries += 1
+    //The original checks tries > 200 after each probe, allowing 201 attempts.
+    for U tries = 0; tries <= 200; tries += 1
         U i = randb(36)
         if map[offset + i] == EMPTY && map[next_offset + i] == EMPTY
             map[offset + i] = STAIRS_UP
@@ -71,24 +83,24 @@ fn generate_map()
         place_in_castle(UNIQUE_ITEM | i)
     place_in_castle(FINAL_BOSS)
 
-    //Two linked stair pairs on every floor.
+    //Attempt two linked stair pairs per floor; failed probes are skipped as in ConE1.
     for U pair = 0; pair < 2; pair += 1
         for U z = 0; z < 6; z += 1
             place_stair_pair(z)
 
     for U z = 0; z < 6; z += 1
-        place_on_floor(z, VENDOR)
-        place_on_floor(z, VENDOR)
-        place_on_floor(z, ORB)
-        place_on_floor(z, POOL)
+        place_on_floor_with_retries(z, VENDOR)
+        place_on_floor_with_retries(z, VENDOR)
+        place_on_floor_once(z, ORB)
+        place_on_floor_once(z, POOL)
 
     U warp_count = 1 + randb(2)
     U sinkhole_count = 1 + randb(2)
     for U z = 0; z < 6; z += 1
         for U i = 0; i < warp_count; i += 1
-            place_on_floor(z, WARP)
+            place_on_floor_once(z, WARP)
         for U i = 0; i < sinkhole_count; i += 1
-            place_on_floor(z, SINKHOLE)
+            place_on_floor_once(z, SINKHOLE)
 
 fn inc_wrap(U val) U
     val += 1

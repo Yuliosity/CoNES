@@ -9,6 +9,7 @@ cd "$ROOT"
 "$NESFAB" -W --mlb cones.mlb cones.cfg
 
 for test in \
+    tests/map-generation.lua \
     tests/attributes.lua \
     tests/attributes-movement.lua \
     tests/redraw-order.lua \
