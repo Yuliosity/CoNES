@@ -29,7 +29,7 @@ fn visit_current_cell()
     update_commands(map[player_cell_index()] & CELL_TYPE)
     Bool current_revealed = set_visible()
     process_cell = true
-    queue_current_redraw(current_revealed)
+    queue_current_redraw(current_revealed, false)
 
 fn visit_new_floor()
     update_commands(map[player_cell_index()] & CELL_TYPE)
@@ -113,7 +113,7 @@ fn process_current_cell()
 
     if collected
         map[i] &= CELL_KNOWN //Clear the contents without changing map memory.
-        queue_current_redraw(false)
+        queue_current_redraw(false, true)
     else if describe
         describe_cell(cell)
 

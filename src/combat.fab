@@ -88,7 +88,7 @@ fn player_attack(Bool spell)
         map[i] &= CELL_KNOWN
         in_battle = false
         update_commands(EMPTY)
-        queue_current_redraw(false)
+        queue_current_redraw(false, true)
 
         U reward = 1 + randb(type + 1)
         add_gold(reward)

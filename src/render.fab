@@ -113,8 +113,16 @@ fn compute_attribute(U index) U
     return result
 
 fn prepare_attributes()
+    Bool changed = false
     for U i = 0; i < 25; i += 1
-        attribute_buffer[i] = compute_attribute(i)
+        U value = compute_attribute(i)
+        attribute_buffer[i] = value
+        if value != attribute_cache[i]
+            changed = true
+    if !changed
+        attribute_cursor = 0
+        attributes_pending = false
+        return
     attribute_cursor = 25
     attributes_pending = true
 

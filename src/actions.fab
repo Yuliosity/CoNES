@@ -92,7 +92,7 @@ fn open_chest()
     U i = player_cell_index()
     map[i] &= CELL_KNOWN
     update_commands(EMPTY)
-    queue_current_redraw(false)
+    queue_current_redraw(false, true)
 
     U outcome = randb(7)
     U amount = 0
@@ -175,7 +175,7 @@ fn read_book()
     U i = player_cell_index()
     map[i] &= CELL_KNOWN
     update_commands(EMPTY)
-    queue_current_redraw(false)
+    queue_current_redraw(false, true)
 
     U outcome = randb(7)
     CCC/text line2 = NO_TEXT

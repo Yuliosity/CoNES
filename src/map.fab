@@ -155,18 +155,15 @@ fn illuminate_lamp() Bool
         revealed = true
     return revealed
 
-fn queue_current_redraw(Bool current_revealed)
+fn queue_current_redraw(Bool current_revealed, Bool contents_changed)
     if artefacts & $80
         Bool neighbours_revealed = illuminate_lamp()
         if neighbours_revealed || current_revealed
             queue_draw_floor()
-        else
-            //Known rooms only need the previous cell restored and the icon updated.
-            prepare_attributes()
-            action = ACT_DRAW_CELL
-    else
+            return
+    if current_revealed || contents_changed
         prepare_attributes()
-        action = ACT_DRAW_CELL
+    action = ACT_DRAW_CELL
 
 fn forget_map()
     for U i = 0; i < NO_EMPTY_MAP_CELL; i += 1
