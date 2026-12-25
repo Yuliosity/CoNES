@@ -83,8 +83,7 @@ emu.addEventCallback(function()
         assert_result((emu.read(ARTEFACTS, emu.memType.nesDebug) & 0x80) ~= 0, "lamp acquired")
         local z = emu.read(Z, emu.memType.nesDebug)
         for i = 0, 35 do
-            local address = MAP + z * 36 + i
-            emu.write(address, emu.read(address, emu.memType.nesDebug) | 0x80, emu.memType.nesMemory)
+            emu.write(MAP + z * 36 + i, 0x80, emu.memType.nesMemory)
         end
         press({ select = true, a = true })
     elseif frame == 220 then
@@ -103,7 +102,7 @@ emu.addEventCallback(function()
         press({ right = true })
     elseif frame == 340 then
         assert_result(action_seen[2] and row_addr_writes == 12,
-            string.format("newly revealed room uses full redraw row_addrs=%d", row_addr_writes))
+            string.format("newly revealed room uses full redraw actions=%s,%s,%s row_addrs=%d", tostring(action_seen[1]), tostring(action_seen[2]), tostring(action_seen[4]), row_addr_writes))
         print(string.format("RESULT failures=%d", failures))
         emu.stop(failures)
     end
