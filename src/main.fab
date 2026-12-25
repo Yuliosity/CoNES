@@ -154,7 +154,8 @@ mode main()
     for U x = 16; x < 16 + 7 * 24; x += 24
         for U y = 16; y < 16 + 7 * 24; y += 24
             spr = push_oam(spr, x, y, $11, 3)
-            hide_oam(spr)
+    //Hide the equipment and unused tail once; equipment is populated below.
+    hide_oam(spr)
 
     set_equipment_sprites()
     {PPUCTRL}(PPUCTRL_NMI_ON)
