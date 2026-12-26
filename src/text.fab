@@ -105,11 +105,16 @@ fn render_commands()
 //Write only new text and any obsolete tail from the previous message.
 fn draw_text(UU addr, CCC/text text, U offset, U count, U new_length)
     ppu_reset_addr(addr)
-    for UU i = 0; i < count; i += 1
-        U c = 0
-        if offset + U(i) < new_length
-            c = text{UU(offset) + i}
-        {PPUDATA}(c)
+    text += UU(offset)
+    U chars = 0
+    if offset < new_length
+        chars = new_length - offset
+        if chars > count
+            chars = count
+    for U i = 0; i < chars; i += 1
+        {PPUDATA}(text{UU(i)})
+    for U i = chars; i < count; i += 1
+        {PPUDATA}(0)
 
 //Render small chunks during vblank to avoid corrupting the visible scroll.
 fn render_text()
