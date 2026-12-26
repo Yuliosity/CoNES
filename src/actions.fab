@@ -72,11 +72,15 @@ fn apply_curse(U curse) CCC/text
         forget_map()
     return curse_messages()[curse]
 
-fn open_chest()
+//Clear the current contents without changing map memory, then restore empty-cell UI.
+fn consume_current_cell()
     U i = player_cell_index()
     map[i] &= CELL_KNOWN
     update_commands(EMPTY)
     queue_current_redraw(false, true)
+
+fn open_chest()
+    consume_current_cell()
 
     U outcome = randb(7)
     U amount = 0
@@ -163,10 +167,7 @@ fn subtract_dexterity(U amount)
     game_over_if_dead(dexterity)
 
 fn read_book()
-    U i = player_cell_index()
-    map[i] &= CELL_KNOWN
-    update_commands(EMPTY)
-    queue_current_redraw(false, true)
+    consume_current_cell()
 
     U outcome = randb(7)
     CCC/text line2 = NO_TEXT
@@ -245,7 +246,7 @@ fn gaze_orb()
         y = randb(6)
         z = randb(6)
         U cell = map[floor_offset()[z] + U(y * 6) + x] & CELL_TYPE
-        if cell >= UNIQUE_ITEM && cell < LAMP
+        if is_unique_item(cell) && cell != LAMP
             found = true
         attempts += 1
 

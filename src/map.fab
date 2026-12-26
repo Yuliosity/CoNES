@@ -4,11 +4,11 @@
 fn random_empty_cell(U z) U
     U offset = floor_offset()[z]
     for U tries = 0; tries < 100; tries += 1
-        U i = randb(36)
+        U i = randb(FLOOR_CELL_COUNT)
         if map[offset + i] == EMPTY
             return i
     //Do not let an unlucky random sequence lose a required object.
-    for U i = 0; i < 36; i += 1
+    for U i = 0; i < FLOOR_CELL_COUNT; i += 1
         if map[offset + i] == EMPTY
             return i
     return NO_EMPTY_CELL
@@ -16,10 +16,10 @@ fn random_empty_cell(U z) U
 //Return an empty cell anywhere in the castle, or NO_EMPTY_MAP_CELL if full.
 fn random_empty_map_cell() U
     for U tries = 0; tries < 100; tries += 1
-        U i = randb(216)
+        U i = randb(MAP_CELL_COUNT)
         if map[i] == EMPTY
             return i
-    for U i = 0; i < 216; i += 1
+    for U i = 0; i < MAP_CELL_COUNT; i += 1
         if map[i] == EMPTY
             return i
     return NO_EMPTY_MAP_CELL
@@ -27,7 +27,7 @@ fn random_empty_map_cell() U
 //ConE1 map_set_if_empty: make one probe and leave the floor unchanged if occupied.
 fn place_on_floor_once(U z, U cell)
     U offset = floor_offset()[z]
-    U i = randb(36)
+    U i = randb(FLOOR_CELL_COUNT)
     if map[offset + i] == EMPTY
         map[offset + i] = cell
 
@@ -35,7 +35,7 @@ fn place_on_floor_once(U z, U cell)
 fn place_on_floor_with_retries(U z, U cell)
     U offset = floor_offset()[z]
     for U tries = 0; tries < 100; tries += 1
-        U i = randb(36)
+        U i = randb(FLOOR_CELL_COUNT)
         if map[offset + i] == EMPTY
             map[offset + i] = cell
             return
@@ -54,7 +54,7 @@ fn place_stair_pair(U z)
     U next_offset = floor_offset()[next_z]
     //The original checks tries > 200 after each probe, allowing 201 attempts.
     for U tries = 0; tries <= 200; tries += 1
-        U i = randb(36)
+        U i = randb(FLOOR_CELL_COUNT)
         if map[offset + i] == EMPTY && map[next_offset + i] == EMPTY
             map[offset + i] = STAIRS_UP
             map[next_offset + i] = STAIRS_DOWN
@@ -62,7 +62,7 @@ fn place_stair_pair(U z)
 
 //Map layout follows ConE1/objects/o_map/Create_0.gml.
 fn generate_map()
-    for U i = 0; i < 216; i += 1
+    for U i = 0; i < MAP_CELL_COUNT; i += 1
         U roll = randb(16)
         if roll < 5
             U monster = randb(8)
@@ -133,7 +133,7 @@ fn set_visible() Bool
 fn queue_draw_floor()
     prepare_attributes()
     prepare_floor_tiles()
-    to_redraw = 36
+    to_redraw = FLOOR_CELL_COUNT
     action = ACT_DRAW_FLOOR
 
 fn reveal_cell(U x, U y) Bool
@@ -156,7 +156,7 @@ fn illuminate_lamp() Bool
     return revealed
 
 fn queue_current_redraw(Bool current_revealed, Bool contents_changed)
-    if artefacts & $80
+    if artefacts & LAMP_BIT
         Bool neighbours_revealed = illuminate_lamp()
         if neighbours_revealed || current_revealed
             queue_draw_floor()
@@ -166,6 +166,6 @@ fn queue_current_redraw(Bool current_revealed, Bool contents_changed)
     action = ACT_DRAW_CELL
 
 fn forget_map()
-    for U i = 0; i < NO_EMPTY_MAP_CELL; i += 1
+    for U i = 0; i < MAP_CELL_COUNT; i += 1
         map[i] &= ~CELL_KNOWN
     queue_draw_floor()

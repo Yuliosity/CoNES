@@ -16,9 +16,11 @@
 //Cell flags and type constants
 ct U CELL_KNOWN = $80
 ct U CELL_TYPE = $7F
+ct U CELL_CLASS_MASK = $70
 ct U MONSTER = $40
-ct U COLLECTABLE = $20
 ct U UNIQUE_ITEM = $30
+ct U FLOOR_CELL_COUNT = 36
+ct U MAP_CELL_COUNT = 216
 ct U FINAL_BOSS_CLASS = $10
 ct U FINAL_BOSS = FINAL_BOSS_CLASS | $0F
 ct U EMPTY = $00
@@ -38,7 +40,11 @@ ct U HIDDEN_TILE = $2E
 
 fn is_final_boss(U cell) Bool
 : +inline
-    return (cell & $70) == FINAL_BOSS_CLASS
+    return (cell & CELL_CLASS_MASK) == FINAL_BOSS_CLASS
+
+fn is_unique_item(U cell) Bool
+: +inline
+    return (cell & CELL_CLASS_MASK) == UNIQUE_ITEM
 
 fn is_hostile(U cell) Bool
 : +inline

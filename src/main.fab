@@ -29,8 +29,8 @@ ct U ACT_DRAW_FLOOR = 2
 ct U ACT_DRAW_HUD = 3
 ct U ACT_DRAW_ICON = 4
 
-ct U NO_EMPTY_CELL = 36
-ct U NO_EMPTY_MAP_CELL = 216
+ct U NO_EMPTY_CELL = FLOOR_CELL_COUNT
+ct U NO_EMPTY_MAP_CELL = MAP_CELL_COUNT
 
 ct U CURSE_BLIND = $01
 ct U CURSE_FORGETFUL = $02
@@ -40,12 +40,13 @@ ct U CURSE_UNLUCKY = $10
 ct U CURSE_BOOKSTUCK = $20
 ct U CURSES_SIGN_CLEARS = $1F
 ct U GOLDSIGN_BIT = $40
+ct U LAMP_BIT = $80
 
 vars /level
-    U[216] map
+    U[MAP_CELL_COUNT] map
     U[25] attribute_cache = U[25]()
     U[25] attribute_buffer = U[25]()
-    U[36] floor_tile_buffer = U[36]()
+    U[FLOOR_CELL_COUNT] floor_tile_buffer = U[FLOOR_CELL_COUNT]()
     U attribute_cursor = 0
     Bool attributes_pending = false
     Bool visible_debug = false
@@ -128,7 +129,7 @@ mode main()
     player_z = 0
     U start = random_empty_cell(0)
     if start == NO_EMPTY_CELL
-        start = randb(36)
+        start = randb(FLOOR_CELL_COUNT)
         map[start] = EMPTY
     player_x = start
     player_y = 0

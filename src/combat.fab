@@ -33,9 +33,6 @@ fn reduce_damage(U damage, U divisor) U
         result += 1
     return result
 
-fn hurt_player(U damage)
-    subtract_strength(damage)
-
 fn enemy_attack() CCC/text
     if randb(80) < 40 + dexterity
         return TEXT_IT_MISSED_YOU
@@ -43,7 +40,7 @@ fn enemy_attack() CCC/text
     damage = reduce_damage(damage, armor + 1)
     if damage == 0
         damage = 1
-    hurt_player(damage)
+    subtract_strength(damage)
     return TEXT_IT_HITS_YOU
 
 fn player_attack(Bool spell)
@@ -76,10 +73,8 @@ fn player_attack(Bool spell)
         damage = 1 + randb(damage)
 
     if damage >= hp && damage != 0
-        map[i] &= CELL_KNOWN
         in_battle = false
-        update_commands(EMPTY)
-        queue_current_redraw(false, true)
+        consume_current_cell()
 
         U reward = 1 + randb(type + 1)
         add_gold(reward)

@@ -47,7 +47,7 @@ fn visit_new_floor()
     update_commands(map[player_cell_index()] & CELL_TYPE)
     set_visible()
     process_cell = true
-    if artefacts & $80
+    if artefacts & LAMP_BIT
         illuminate_lamp()
     queue_draw_floor()
 
@@ -106,7 +106,7 @@ fn process_current_cell()
             show_message(TEXT_YOU_FOUND_0_FLARES, NO_TEXT, NO_TEXT)
         show_message_number(TEXT_LINE1_ADDR + 10, amount)
         collected = true
-    else if (cell & $70) == UNIQUE_ITEM
+    else if is_unique_item(cell)
         U type = cell & 7
         U bit = type_bit(type)
         Bool was_cursed = (curses & bit) != 0
@@ -124,8 +124,7 @@ fn process_current_cell()
         collected = true
 
     if collected
-        map[i] &= CELL_KNOWN //Clear the contents without changing map memory.
-        queue_current_redraw(false, true)
+        consume_current_cell()
     else if describe
         describe_cell(cell)
 

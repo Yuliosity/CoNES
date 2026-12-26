@@ -261,7 +261,7 @@ fn show_current_icon()
 //Resolve visibility and monster variants outside NMI; the renderer only streams bytes.
 fn prepare_floor_tiles()
     U offset = floor_offset()[player_z]
-    for U i = 0; i < 36; i += 1
+    for U i = 0; i < FLOOR_CELL_COUNT; i += 1
         floor_tile_buffer[i] = displayed_cell_tile(offset + i, player_z)
 
 fn render_floor_row(U first)
