@@ -1,13 +1,11 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local CACHE = label("attribute_cache")
-local Z = label("player_z")
+local MAP = H.label("map")
+local CACHE = H.label("attribute_cache")
+local Z = H.label("player_z")
 local types = { 0x03, 0x32, 0x02, 0x28, 0x31, 0x37, 0x36, 0x24, 0x34, 0x04, 0x05, 0x01, 0x09, 0x35, 0x33, 0x30 }
 local palettes = { 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0 }
 local names = { "VENDOR", "RUBY", "BOOK", "FLARE", "PEARL", "LAMP", "GOLDSIGN", "GOLD", "EMERALD", "UP", "DOWN", "CHEST", "POOL", "BLUEFIRE", "DIAMOND", "OPAL" }

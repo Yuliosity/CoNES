@@ -1,14 +1,11 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local failures = 0
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
+local MAP = H.label("map")
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 local function cell(z, index)

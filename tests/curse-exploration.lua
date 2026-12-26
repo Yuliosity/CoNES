@@ -1,20 +1,18 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
 local gold_before = 0
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local CURSES = label("curses")
-local ARTEFACTS = label("artefacts")
-local FLARES = label("flares")
-local GOLD = label("gold")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local CURSES = H.label("curses")
+local ARTEFACTS = H.label("artefacts")
+local FLARES = H.label("flares")
+local GOLD = H.label("gold")
 
 local function press(buttons)
     held = buttons
@@ -58,25 +56,11 @@ local function floor_known_count()
     return count
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
-local function read_hud(addr)
-    return (emu.read(addr, emu.memType.nesPpuDebug) - 0x30) * 10 + emu.read(addr + 1, emu.memType.nesPpuDebug) - 0x30
-end
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 emu.addEventCallback(function()
@@ -103,8 +87,8 @@ emu.addEventCallback(function()
         assert_result(floor_known_count() == 0, "Blind movement leaves every room unknown")
         press({ b = true })
     elseif frame == 220 then
-        assert_result(emu.read(FLARES, emu.memType.nesDebug) == 2 and read_hud(0x2278) == 2, "useless flare is consumed and HUD updates")
-        assert_result(read_text(0x2342) == "FLARES ARE USELESS NOW", "Blindness flare message")
+        assert_result(emu.read(FLARES, emu.memType.nesDebug) == 2 and H.read_hud(0x2278) == 2, "useless flare is consumed and HUD updates")
+        assert_result(H.read_text(0x2342) == "FLARES ARE USELESS NOW", "Blindness flare message")
         assert_result(floor_known_count() == 0, "useless flare reveals nothing")
 
         emu.write(CURSES, 0x02, emu.memType.nesMemory)
@@ -127,8 +111,8 @@ emu.addEventCallback(function()
         press({ b = true })
     elseif frame == 370 then
         local x, y = position()
-        assert_result(emu.read(FLARES, emu.memType.nesDebug) == 1 and read_hud(0x2278) == 1, "working flare is consumed and HUD updates")
-        assert_result(read_text(0x2342) == "YOU LIGHT A FLARE", "working flare message")
+        assert_result(emu.read(FLARES, emu.memType.nesDebug) == 1 and H.read_hud(0x2278) == 1, "working flare is consumed and HUD updates")
+        assert_result(H.read_text(0x2342) == "YOU LIGHT A FLARE", "working flare message")
         assert_result(all_neighbours_known(x, y), "working flare reveals all eight neighbours")
 
         emu.write(CURSES, 0x01, emu.memType.nesMemory)

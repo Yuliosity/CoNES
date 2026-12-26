@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local next_frame = 150
 local pulse = 0
@@ -6,22 +7,19 @@ local failures = 0
 local state = "normal_encounter"
 local gold_before = 0
 local boss_hp = 0
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local GOLD = label("gold")
-local WEAPON = label("weapon")
-local ARMOR = label("armor")
-local STRENGTH = label("strength")
-local INTELLIGENCE = label("intelligence")
-local DEXTERITY = label("dexterity")
-local IN_BATTLE = label("in_battle")
-local GAME_OVER = label("game_over_active")
-local RNG = label("rng_state")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local GOLD = H.label("gold")
+local WEAPON = H.label("weapon")
+local ARMOR = H.label("armor")
+local STRENGTH = H.label("strength")
+local INTELLIGENCE = H.label("intelligence")
+local DEXTERITY = H.label("dexterity")
+local IN_BATTLE = H.label("in_battle")
+local GAME_OVER = H.label("game_over_active")
+local RNG = H.label("rng_state")
 
 local function position()
     return emu.read(X, emu.memType.nesDebug), emu.read(Y, emu.memType.nesDebug), emu.read(Z, emu.memType.nesDebug)
@@ -38,32 +36,12 @@ local function set_next_cell(cell_type)
     press({ right = true })
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    if tile >= 32 and tile <= 41 then return string.char(48 + tile - 32) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
-local function read_command(addr)
-    local result = ""
-    for i = 0, 7 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
-local function read_hud(addr)
-    return (emu.read(addr, emu.memType.nesPpuDebug) - 0x30) * 10 + emu.read(addr + 1, emu.memType.nesPpuDebug) - 0x30
-end
 
-local function assert_result(ok, label)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", label))
+local function assert_result(ok, text)
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 local function current_cell()
@@ -77,7 +55,7 @@ local function current_empty()
 end
 
 local function check_reward(label)
-    local line = read_text(0x2362)
+    local line = H.read_text(0x2362)
     local amount = tonumber(line:match("^YOU GET (%d+) GOLD$") or "")
     local delta = emu.read(GOLD, emu.memType.nesDebug) - gold_before
     assert_result(amount ~= nil and amount == delta and delta > 0 and current_empty(), label .. " reward and cleared cell")
@@ -114,9 +92,9 @@ emu.addEventCallback(function()
     elseif frame == next_frame then
         if state == "normal_encounter" then
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "monster encounter starts battle")
-            assert_result(read_hud(0x22D3) == 8 and read_hud(0x22F3) == 6 and read_hud(0x2313) == 14, "monster HP/AP/IQ HUD")
-            assert_result(read_hud(0x22DC) == 20 and read_hud(0x22FC) == 20 and read_hud(0x231C) == 20, "player stat HUD")
-            assert_result(read_command(0x22C5) == "FIGHT" and read_command(0x22E5) == "CAST", "battle commands")
+            assert_result(H.read_hud(0x22D3) == 8 and H.read_hud(0x22F3) == 6 and H.read_hud(0x2313) == 14, "monster HP/AP/IQ HUD")
+            assert_result(H.read_hud(0x22DC) == 20 and H.read_hud(0x22FC) == 20 and H.read_hud(0x231C) == 20, "player stat HUD")
+            assert_result(H.read_command(0x22C5) == "FIGHT" and H.read_command(0x22E5) == "CAST", "battle commands")
             emu.write(DEXTERITY, 40, emu.memType.nesMemory)
             emu.write(WEAPON, 3, emu.memType.nesMemory)
             state = "normal_fight"
@@ -133,7 +111,7 @@ emu.addEventCallback(function()
             end
         elseif state == "boss_encounter" then
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "boss encounter starts battle")
-            assert_result(read_hud(0x22D3) == 16 and read_hud(0x22F3) == 27 and read_hud(0x2313) == 32, "boss HP/AP/IQ HUD")
+            assert_result(H.read_hud(0x22D3) == 16 and H.read_hud(0x22F3) == 27 and H.read_hud(0x2313) == 32, "boss HP/AP/IQ HUD")
             emu.write(STRENGTH, 20, emu.memType.nesMemory)
             emu.write(DEXTERITY, 40, emu.memType.nesMemory)
             emu.write(WEAPON, 0, emu.memType.nesMemory)
@@ -144,7 +122,7 @@ emu.addEventCallback(function()
             boss_hp = (cell & 0x0F) + 1
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "boss survives first low-damage hit")
             assert_result(cell >= 0x10 and cell <= 0x1F and boss_hp >= 10 and boss_hp <= 13, string.format("boss retains packed type and HP=%d cell=%02X", boss_hp, cell))
-            assert_result(read_hud(0x22D3) == boss_hp and read_hud(0x22F3) == 27 and read_hud(0x2313) == 32, "damaged boss HP/AP/IQ HUD")
+            assert_result(H.read_hud(0x22D3) == boss_hp and H.read_hud(0x22F3) == 27 and H.read_hud(0x2313) == 32, "damaged boss HP/AP/IQ HUD")
             state = "boss_second_hit"
             press({ a = true })
         elseif state == "boss_second_hit" then
@@ -152,7 +130,7 @@ emu.addEventCallback(function()
             local hp = (cell & 0x0F) + 1
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "boss survives second low-damage hit")
             assert_result(cell >= 0x10 and cell <= 0x1F and hp <= boss_hp - 3 and hp >= boss_hp - 6, string.format("second hit reads boss HP correctly: before=%d after=%d cell=%02X", boss_hp, hp, cell))
-            assert_result(read_hud(0x22D3) == hp and read_hud(0x22F3) == 27 and read_hud(0x2313) == 32, "second-hit boss HP/AP/IQ HUD")
+            assert_result(H.read_hud(0x22D3) == hp and H.read_hud(0x22F3) == 27 and H.read_hud(0x2313) == 32, "second-hit boss HP/AP/IQ HUD")
             emu.write(INTELLIGENCE, 40, emu.memType.nesMemory)
             state = "boss_fight"
             press({ b = true })
@@ -161,8 +139,8 @@ emu.addEventCallback(function()
                 press({ b = true })
             else
                 check_reward("boss")
-                assert_result(read_text(0x2342) == "NIKOLAI WAS DEFEATED", "boss victory preserves Nikolai type")
-                assert_result(read_hud(0x22D3) == 0, "boss HUD clears after victory")
+                assert_result(H.read_text(0x2342) == "NIKOLAI WAS DEFEATED", "boss victory preserves Nikolai type")
+                assert_result(H.read_hud(0x22D3) == 0, "boss HUD clears after victory")
                 set_next_cell(0x40)
                 state = "counter_encounter"
             end
@@ -183,7 +161,7 @@ emu.addEventCallback(function()
         elseif state == "death" then
             assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1, "defeat enters game-over mode")
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 0, "battle state is cleared after defeat")
-            assert_result(read_text(0x2342) == "GAME OVER" and read_text(0x2362) == "PRESS A TO RESTART", "game-over text and restart prompt")
+            assert_result(H.read_text(0x2342) == "GAME OVER" and H.read_text(0x2362) == "PRESS A TO RESTART", "game-over text and restart prompt")
             print(string.format("RESULT failures=%d", failures))
             emu.stop(failures)
         end

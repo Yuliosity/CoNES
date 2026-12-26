@@ -1,16 +1,14 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local DIRTY = label("commands_dirty")
-local IN_BATTLE = label("in_battle")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local DIRTY = H.label("commands_dirty")
+local IN_BATTLE = H.label("in_battle")
 
 local function position()
     return emu.read(X, emu.memType.nesDebug), emu.read(Y, emu.memType.nesDebug), emu.read(Z, emu.memType.nesDebug)
@@ -23,22 +21,11 @@ local function set_next_cell(cell_type)
     pulse = 2
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    if tile >= 32 and tile <= 41 then return string.char(48 + tile - 32) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_command(addr)
-    local result = ""
-    for i = 0, 7 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
 local function check_commands(label, expected1, expected2)
-    local command1 = read_command(0x22C5)
-    local command2 = read_command(0x22E5)
+    local command1 = H.read_command(0x22C5)
+    local command2 = H.read_command(0x22E5)
     local x, y, z = position()
     local cell = emu.read(MAP + z * 36 + y * 6 + x, emu.memType.nesDebug)
     local ok = command1 == expected1 and command2 == expected2 and emu.read(DIRTY, emu.memType.nesDebug) == 0

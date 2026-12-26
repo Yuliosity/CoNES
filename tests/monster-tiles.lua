@@ -1,16 +1,14 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local IN_BATTLE = label("in_battle")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local IN_BATTLE = H.label("in_battle")
 
 local function setup(monster_type)
     local z = monster_type < 16 and (monster_type >= 8 and 1 or 0) or emu.read(Z, emu.memType.nesDebug)

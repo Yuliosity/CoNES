@@ -1,17 +1,15 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
 local names = { "GOBLIN", "IMP", "SKELETON", "RAT", "SNAKE", "GREMLIN", "KOBOLD", "ZOMBIE", "DRIDER", "HYDRAL", "ORC", "VAMPIRE", "CHIMERA", "OGRE", "ENCHARMOR", "DRAGON", "NIKOLAI" }
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local IN_BATTLE = label("in_battle")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local IN_BATTLE = H.label("in_battle")
 
 local function setup(monster_type)
     local z = monster_type < 16 and (monster_type >= 8 and 1 or 0) or emu.read(Z, emu.memType.nesDebug)
@@ -24,15 +22,10 @@ local function setup(monster_type)
     pulse = 2
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    return string.format("<%02X>", tile)
-end
 
 local function read_name()
     local result = ""
-    for i = 0, 15 do result = result .. glyph(emu.read(0x2362 + i, emu.memType.nesPpuDebug)) end
+    for i = 0, 15 do result = result .. H.glyph(emu.read(0x2362 + i, emu.memType.nesPpuDebug)) end
     return (result:gsub("%s+$", ""))
 end
 

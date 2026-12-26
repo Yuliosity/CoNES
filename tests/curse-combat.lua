@@ -1,26 +1,24 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
 local normal_damage = 0
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local RNG = label("rng_state")
-local CURSES = label("curses")
-local ARTEFACTS = label("artefacts")
-local STRENGTH = label("strength")
-local INTELLIGENCE = label("intelligence")
-local DEXTERITY = label("dexterity")
-local WEAPON = label("weapon")
-local ARMOR = label("armor")
-local IN_BATTLE = label("in_battle")
-local GAME_OVER = label("game_over_active")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local RNG = H.label("rng_state")
+local CURSES = H.label("curses")
+local ARTEFACTS = H.label("artefacts")
+local STRENGTH = H.label("strength")
+local INTELLIGENCE = H.label("intelligence")
+local DEXTERITY = H.label("dexterity")
+local WEAPON = H.label("weapon")
+local ARMOR = H.label("armor")
+local IN_BATTLE = H.label("in_battle")
+local GAME_OVER = H.label("game_over_active")
 
 local function press(buttons)
     held = buttons
@@ -55,26 +53,11 @@ local function current_hp()
     return (emu.read(current_address(), emu.memType.nesDebug) & 7) + 1
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    if tile >= 32 and tile <= 41 then return string.char(48 + tile - 32) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
-local function read_hud(addr)
-    return (emu.read(addr, emu.memType.nesPpuDebug) - 0x30) * 10 + emu.read(addr + 1, emu.memType.nesPpuDebug) - 0x30
-end
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 emu.addEventCallback(function()
@@ -97,9 +80,9 @@ emu.addEventCallback(function()
         setup_encounter(0x40, 0x04, 0)
     elseif frame == 170 then
         assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 19, "Lethargy monster attacks on entry")
-        assert_result(read_hud(0x22DC) == 19, "Lethargy attack updates strength HUD")
+        assert_result(H.read_hud(0x22DC) == 19, "Lethargy attack updates strength HUD")
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "Lethargy encounter remains in battle")
-        assert_result(read_text(0x2342) == "YOU STUMBLE UPON" and read_text(0x2362) == "GOBLIN" and read_text(0x2382) == "IT HITS YOU", "Lethargy encounter message")
+        assert_result(H.read_text(0x2342) == "YOU STUMBLE UPON" and H.read_text(0x2362) == "GOBLIN" and H.read_text(0x2382) == "IT HITS YOU", "Lethargy encounter message")
 
         emu.write(STRENGTH, 20, emu.memType.nesMemory)
         setup_encounter(0x7F, 0x20, 0x40)
@@ -108,8 +91,8 @@ emu.addEventCallback(function()
         seed(10, 1)
         press({ a = true })
     elseif frame == 270 then
-        assert_result(current_hp() == 8 and read_hud(0x22D3) == 8, "Bookstuck prevents physical damage")
-        assert_result(read_text(0x2342) == "HANDS TRAPPED BY BOOK", "Bookstuck attack message")
+        assert_result(current_hp() == 8 and H.read_hud(0x22D3) == 8, "Bookstuck prevents physical damage")
+        assert_result(H.read_text(0x2342) == "HANDS TRAPPED BY BOOK", "Bookstuck attack message")
         assert_result(emu.read(STRENGTH, emu.memType.nesDebug) < 20, "Bookstuck still allows enemy counterattack")
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "Bookstuck counterattack leaves battle active")
         emu.write(INTELLIGENCE, 40, emu.memType.nesMemory)

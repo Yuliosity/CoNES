@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
@@ -6,17 +7,14 @@ local before = { 0, 0, 0 }
 local seeds = { [0] = { 2, 1 }, { 1, 64 }, { 2, 128 }, { 1, 192 }, { 1, 1 }, { 2, 64 } }
 local feelings = { "YOU FEEL STRONGER", "YOU FEEL WEAKER", "YOU FEEL SMARTER", "YOU FEEL DUMBER", "YOU FEEL NIMBLER", "YOU FEEL CLUMSIER" }
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local RNG = label("rng_state")
-local STATS = { label("strength"), label("intelligence"), label("dexterity") }
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local RNG = H.label("rng_state")
+local STATS = { H.label("strength"), H.label("intelligence"), H.label("dexterity") }
 local HUD = { 0x22DC, 0x22FC, 0x231C }
-local GAME_OVER = label("game_over_active")
+local GAME_OVER = H.label("game_over_active")
 
 local function press_a()
     held = { a = true }
@@ -34,25 +32,11 @@ local function setup(outcome)
     press_a()
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
-local function read_hud(addr)
-    return (emu.read(addr, emu.memType.nesPpuDebug) - 0x30) * 10 + emu.read(addr + 1, emu.memType.nesPpuDebug) - 0x30
-end
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 local function pool_intact()
@@ -72,8 +56,8 @@ local function check_pool(outcome)
     for i = 1, 3 do
         if i ~= stat then assert_result(emu.read(STATS[i], emu.memType.nesDebug) == before[i], "other stat unchanged " .. i) end
     end
-    assert_result(read_hud(HUD[stat]) == actual, "pool stat HUD=" .. actual)
-    assert_result(read_text(0x2342) == "YOU DRINK FROM THE POOL" and read_text(0x2362) == feelings[outcome + 1], "pool message: " .. feelings[outcome + 1])
+    assert_result(H.read_hud(HUD[stat]) == actual, "pool stat HUD=" .. actual)
+    assert_result(H.read_text(0x2342) == "YOU DRINK FROM THE POOL" and H.read_text(0x2362) == feelings[outcome + 1], "pool message: " .. feelings[outcome + 1])
     assert_result(pool_intact(), "pool remains reusable")
     assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 0, "pool outcome is nonfatal")
 end
@@ -118,7 +102,7 @@ emu.addEventCallback(function()
         setup(3)
     elseif frame == 360 then
         assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1, "zero intelligence causes game over")
-        assert_result(read_text(0x2342) == "GAME OVER", "pool game-over message")
+        assert_result(H.read_text(0x2342) == "GAME OVER", "pool game-over message")
         print(string.format("RESULT failures=%d", failures))
         emu.stop(failures)
     end

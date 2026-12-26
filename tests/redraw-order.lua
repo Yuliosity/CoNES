@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
@@ -10,12 +11,9 @@ local row_addr_writes = 0
 local last_addr = 0
 local latch = false
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local Z = label("player_z")
-local ACTION = label("action")
+local MAP = H.label("map")
+local Z = H.label("player_z")
+local ACTION = H.label("action")
 
 local function is_floor_row_addr(address)
     for y = 0, 5 do

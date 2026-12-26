@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
@@ -10,23 +11,20 @@ local death_x = 0
 local death_y = 0
 local death_z = 0
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local STRENGTH = label("strength")
-local INTELLIGENCE = label("intelligence")
-local DEXTERITY = label("dexterity")
-local GOLD = label("gold")
-local CURSES = label("curses")
-local ARTEFACTS = label("artefacts")
-local WEAK_COUNT = label("weak_count")
-local IN_BATTLE = label("in_battle")
-local IN_SHOP = label("in_shop")
-local GAME_OVER = label("game_over_active")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local STRENGTH = H.label("strength")
+local INTELLIGENCE = H.label("intelligence")
+local DEXTERITY = H.label("dexterity")
+local GOLD = H.label("gold")
+local CURSES = H.label("curses")
+local ARTEFACTS = H.label("artefacts")
+local WEAK_COUNT = H.label("weak_count")
+local IN_BATTLE = H.label("in_battle")
+local IN_SHOP = H.label("in_shop")
+local GAME_OVER = H.label("game_over_active")
 
 local function position()
     return emu.read(X, emu.memType.nesDebug), emu.read(Y, emu.memType.nesDebug), emu.read(Z, emu.memType.nesDebug)
@@ -42,21 +40,10 @@ local function press(buttons)
     pulse = 2
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 emu.addMemoryCallback(function(address, value)
@@ -103,8 +90,8 @@ emu.addEventCallback(function()
         press({ a = true })
     elseif frame == 170 then
         assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1, "fatal action enters game-over mode")
-        assert_result(read_text(0x2342) == "GAME OVER", "central game-over title")
-        assert_result(read_text(0x2362) == "PRESS A TO RESTART", "restart prompt")
+        assert_result(H.read_text(0x2342) == "GAME OVER", "central game-over title")
+        assert_result(H.read_text(0x2362) == "PRESS A TO RESTART", "restart prompt")
         death_x, death_y, death_z = position()
         press({ right = true })
     elseif frame == 200 then
@@ -120,7 +107,7 @@ emu.addEventCallback(function()
         assert_result(emu.read(GOLD, emu.memType.nesDebug) == 0 and emu.read(CURSES, emu.memType.nesDebug) == 0 and emu.read(ARTEFACTS, emu.memType.nesDebug) == 0 and emu.read(WEAK_COUNT, emu.memType.nesDebug) == 0, "restart resets inventory and curses")
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 0 and emu.read(IN_SHOP, emu.memType.nesDebug) == 0, "restart leaves battle and shop state")
         assert_result(emu.read(MAP + current_index(), emu.memType.nesDebug) == 0x80, "restart creates a known safe empty cell")
-        assert_result(read_text(0x2342) == "THIS ROOM IS EMPTY", "restart restores initial room message")
+        assert_result(H.read_text(0x2342) == "THIS ROOM IS EMPTY", "restart restores initial room message")
         local x, y, z = position()
         emu.write(MAP + z * 36 + y * 6 + ((x + 1) % 6), 0x80, emu.memType.nesMemory)
         death_x = x

@@ -1,15 +1,13 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
 local expected_palettes = { 2, 1, 3, 3, 2, 2, 0, 2, 0, 2, 2, 3, 1, 2, 3, 0 }
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local Z = label("player_z")
-local CACHE = label("attribute_cache")
+local MAP = H.label("map")
+local Z = H.label("player_z")
+local CACHE = H.label("attribute_cache")
 
 local function attribute_addr(index)
     return 0x23C0 + math.floor(index / 5) * 8 + (index % 5)

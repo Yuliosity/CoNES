@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
@@ -5,37 +6,20 @@ local failures = 0
 local before = { 0, 0, 0 }
 local seeds = { [0] = { 2, 1 }, { 1, 64 }, { 2, 128 }, { 1, 192 }, { 1, 1 }, { 2, 64 }, { 1, 128 } }
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local RNG = label("rng_state")
-local STATS = { label("strength"), label("intelligence"), label("dexterity") }
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local RNG = H.label("rng_state")
+local STATS = { H.label("strength"), H.label("intelligence"), H.label("dexterity") }
 local HUD = { 0x22DC, 0x22FC, 0x231C }
-local CURSES = label("curses")
+local CURSES = H.label("curses")
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
-local function read_hud(addr)
-    return (emu.read(addr, emu.memType.nesPpuDebug) - 0x30) * 10 + emu.read(addr + 1, emu.memType.nesPpuDebug) - 0x30
-end
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 local function setup(outcome)
@@ -58,8 +42,8 @@ local function cell_consumed()
 end
 
 local function check_common(line2, line3)
-    assert_result(read_text(0x2342) == "YOU READ THE BOOK", "read-book title")
-    assert_result(read_text(0x2362) == line2 and read_text(0x2382) == line3, "book text: " .. line2)
+    assert_result(H.read_text(0x2342) == "YOU READ THE BOOK", "read-book title")
+    assert_result(H.read_text(0x2362) == line2 and H.read_text(0x2382) == line3, "book text: " .. line2)
     assert_result(cell_consumed(), "book cell consumed")
 end
 
@@ -68,7 +52,7 @@ local function check_manual(stat, line2, line3, minimum, maximum)
     local gain = actual - before[stat]
     local ok = actual >= minimum and actual <= maximum and (actual == 40 or (gain >= 5 and gain <= 10))
     assert_result(ok, "stat gain " .. line2 .. "=" .. actual)
-    assert_result(read_hud(HUD[stat]) == actual, "stat HUD=" .. actual)
+    assert_result(H.read_hud(HUD[stat]) == actual, "stat HUD=" .. actual)
     check_common(line2, line3)
 end
 

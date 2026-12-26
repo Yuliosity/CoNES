@@ -1,13 +1,13 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
-local function label(name) return emu.getLabelAddress(name .. "@0").address end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local ARTEFACTS = label("artefacts")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local ARTEFACTS = H.label("artefacts")
 
 local function press_right()
     held = { right = true }

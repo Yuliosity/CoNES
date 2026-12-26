@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
@@ -5,17 +6,14 @@ local monitor = false
 local visible_writes = 0
 local visible_oam = 0
 local latest_scanline = -1
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local ARTEFACTS = label("artefacts")
-local ACTION = label("action")
-local TO_REDRAW = label("to_redraw")
-local ATTR_CURSOR = label("attribute_cursor")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local ARTEFACTS = H.label("artefacts")
+local ACTION = H.label("action")
+local TO_REDRAW = H.label("to_redraw")
+local ATTR_CURSOR = H.label("attribute_cursor")
 local current_render = "none"
 
 local function track_render(name)

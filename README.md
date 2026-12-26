@@ -32,6 +32,8 @@ tests/run.sh
 
 The runner builds `cones.nes` and `cones.mlb`, then runs the Mesen Lua tests sequentially. Both `nesfab` and `mesen` must be available in `PATH`. Tests resolve RAM addresses from labels rather than hard-coded addresses. Override `NESFAB` or `MESEN` only if you need a custom command.
 
+Shared label, glyph, text, HUD, and assertion helpers live in `tests/helpers.lua`. The runner enables Mesen's I/O permission so each test can load this helper from its own directory.
+
 ## Controls
 
 | Input | Action |

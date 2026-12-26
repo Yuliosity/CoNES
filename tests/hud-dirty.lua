@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
@@ -5,14 +6,11 @@ local failures = 0
 local monitor = false
 local draw_count = 0
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local GOLD = label("gold")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local GOLD = H.label("gold")
 
 local draw_symbol = emu.getLabelAddress("draw_u2@0_1")
 local draw_address = emu.convertAddress(draw_symbol.address, draw_symbol.memType)
@@ -26,13 +24,9 @@ local function press_right()
 end
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
-local function read_hud(addr)
-    return (emu.read(addr, emu.memType.nesPpuDebug) - 0x30) * 10 + emu.read(addr + 1, emu.memType.nesPpuDebug) - 0x30
-end
 
 emu.addEventCallback(function()
     if pulse > 0 then
@@ -54,12 +48,12 @@ emu.addEventCallback(function()
         monitor = true
         press_right()
     elseif frame == 170 then
-        assert_result(read_hud(0x2218) == 12, "changed gold reaches HUD")
+        assert_result(H.read_hud(0x2218) == 12, "changed gold reaches HUD")
         assert_result(draw_count == 1, string.format("only changed HUD field is drawn: %d", draw_count))
         draw_count = 0
         press_right()
     elseif frame == 220 then
-        assert_result(read_hud(0x2218) == 12, "unchanged gold remains correct")
+        assert_result(H.read_hud(0x2218) == 12, "unchanged gold remains correct")
         assert_result(draw_count == 0, string.format("unchanged HUD skips digit drawing: %d", draw_count))
         print(string.format("RESULT failures=%d", failures))
         emu.stop(failures)

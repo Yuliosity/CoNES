@@ -1,34 +1,21 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
 local failures = 0
 local gold_before = 0
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local GOLD = label("gold")
-local WEAPON = label("weapon")
-local ARMOR = label("armor")
-local RNG = label("rng_state")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local GOLD = H.label("gold")
+local WEAPON = H.label("weapon")
+local ARMOR = H.label("armor")
+local RNG = H.label("rng_state")
 local weapon_palettes = { 1, 2, 3, 1 }
 local armor_palettes = { 1, 2, 3, 3 }
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    if tile >= 32 and tile <= 41 then return string.char(48 + tile - 32) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
 local function setup_chest(outcome)
     local x = emu.read(X, emu.memType.nesDebug)
@@ -74,14 +61,14 @@ end
 
 local function check_upgrade(kind, level, text)
     check_equipment(kind, level)
-    local line = read_text(0x2362)
+    local line = H.read_text(0x2362)
     local ok = line == text and check_chest_consumed()
     if not ok then failures = failures + 1 end
     print(string.format("%s chest upgrade text | %s", ok and "PASS" or "FAIL", line))
 end
 
 local function check_gold(wide)
-    local line = read_text(0x2362)
+    local line = H.read_text(0x2362)
     local amount = line:match(wide and "^INSIDE YOU FIND (%d%d) GOLD$" or "^INSIDE YOU FIND ([1-6]) GOLD$")
     local delta = emu.read(GOLD, emu.memType.nesDebug) - gold_before
     local ok = amount ~= nil and tonumber(amount) == delta and check_chest_consumed()

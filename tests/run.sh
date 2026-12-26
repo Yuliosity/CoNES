@@ -41,6 +41,6 @@ for test in \
     tests/sprite-stability.lua
 do
     "$MESEN" --testRunner --timeout=30 --noVideo --noAudio --noInput \
-        --enableStdout --doNotSaveSettings "$ROOT/$test" "$ROOT/cones.nes" |
+        --enableStdout --doNotSaveSettings --debug.scriptWindow.allowIoOsAccess=true "$ROOT/$test" "$ROOT/cones.nes" |
         grep -E '^(PASS|FAIL|RESULT|VISIBLE|LAMP)'
 done

@@ -1,3 +1,4 @@
+local H = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "") .. "helpers.lua")
 local frame = 0
 local pulse = 0
 local held = {}
@@ -6,16 +7,13 @@ local before = { 0, 0, 0 }
 local visible_writes = 0
 local monitor = false
 
-local function label(name)
-    return emu.getLabelAddress(name .. "@0").address
-end
-local MAP = label("map")
-local X = label("player_x")
-local Y = label("player_y")
-local Z = label("player_z")
-local RNG = label("rng_state")
-local STATS = { label("strength"), label("intelligence"), label("dexterity") }
-local GAME_OVER = label("game_over_active")
+local MAP = H.label("map")
+local X = H.label("player_x")
+local Y = H.label("player_y")
+local Z = H.label("player_z")
+local RNG = H.label("rng_state")
+local STATS = { H.label("strength"), H.label("intelligence"), H.label("dexterity") }
+local GAME_OVER = H.label("game_over_active")
 
 local function press_a()
     held = { a = true }
@@ -40,31 +38,11 @@ local function setup(success)
     press_a()
 end
 
-local function glyph(tile)
-    if tile == 0 then return " " end
-    if tile >= 1 and tile <= 26 then return string.char(64 + tile) end
-    if tile == 0x1B then return ":" end
-    if tile == 0x1C then return "," end
-    if tile == 0x1D then return "-" end
-    if tile == 0x1E then return "." end
-    if tile == 0x1F then return "?" end
-    if tile >= 0x20 and tile <= 0x29 then return string.char(48 + tile - 0x20) end
-    return string.format("<%02X>", tile)
-end
 
-local function read_text(addr)
-    local result = ""
-    for i = 0, 29 do result = result .. glyph(emu.read(addr + i, emu.memType.nesPpuDebug)) end
-    return (result:gsub("%s+$", ""))
-end
 
-local function read_hud(addr)
-    return (emu.read(addr, emu.memType.nesPpuDebug) - 0x30) * 10 + emu.read(addr + 1, emu.memType.nesPpuDebug) - 0x30
-end
 
 local function assert_result(ok, text)
-    if not ok then failures = failures + 1 end
-    print(string.format("%s %s", ok and "PASS" or "FAIL", text))
+    if not H.assert_result(ok, text) then failures = failures + 1 end
 end
 
 local function orb_intact()
@@ -86,7 +64,7 @@ end
 
 local function check_common(label_text)
     assert_result(emu.read(STATS[1], emu.memType.nesDebug) == before[1] - 1, label_text .. " strength cost")
-    assert_result(read_hud(0x22DC) == before[1] - 1, label_text .. " strength HUD")
+    assert_result(H.read_hud(0x22DC) == before[1] - 1, label_text .. " strength HUD")
     assert_result(emu.read(STATS[2], emu.memType.nesDebug) == before[2] and emu.read(STATS[3], emu.memType.nesDebug) == before[3], label_text .. " other stats unchanged")
     assert_result(orb_intact(), label_text .. " orb remains reusable")
 end
@@ -118,9 +96,9 @@ emu.addEventCallback(function()
         setup(true)
     elseif frame == 170 then
         check_common("successful gaze")
-        assert_result(read_text(0x2342) == "YOU GAZE INTO THE ORB", "successful gaze title")
-        assert_result(read_text(0x2382) == "AND FEEL SLIGHTLY WEAKER", "successful gaze weakness message")
-        local line = read_text(0x2362)
+        assert_result(H.read_text(0x2342) == "YOU GAZE INTO THE ORB", "successful gaze title")
+        assert_result(H.read_text(0x2382) == "AND FEEL SLIGHTLY WEAKER", "successful gaze weakness message")
+        local line = H.read_text(0x2362)
         local x, y, z = line:match("^YOU SEE NUMBERS: (%d), (%d), (%d)$")
         assert_result(x ~= nil, "successful gaze coordinates: " .. line)
         if x ~= nil then
@@ -135,15 +113,15 @@ emu.addEventCallback(function()
         setup(false)
     elseif frame == 220 then
         check_common("failed gaze")
-        assert_result(read_text(0x2342) == "YOU GAZE INTO THE ORB", "failed gaze title")
-        assert_result(read_text(0x2362) == "YOU SEE NOTHING", "failed gaze result")
-        assert_result(read_text(0x2382) == "AND FEEL SLIGHTLY WEAKER", "failed gaze weakness message")
+        assert_result(H.read_text(0x2342) == "YOU GAZE INTO THE ORB", "failed gaze title")
+        assert_result(H.read_text(0x2362) == "YOU SEE NOTHING", "failed gaze result")
+        assert_result(H.read_text(0x2382) == "AND FEEL SLIGHTLY WEAKER", "failed gaze weakness message")
         assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 0, "nonfatal gaze continues play")
         emu.write(STATS[1], 1, emu.memType.nesMemory)
         setup(false)
     elseif frame == 270 then
         assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 1, "fatal gaze causes game over")
-        assert_result(read_text(0x2342) == "GAME OVER", "fatal gaze game-over message")
+        assert_result(H.read_text(0x2342) == "GAME OVER", "fatal gaze game-over message")
         assert_result(visible_writes == 0, string.format("orb text visible_writes=%d", visible_writes))
         print(string.format("RESULT failures=%d", failures))
         emu.stop(failures)
