@@ -35,6 +35,7 @@ for test in \
     tests/equipment.lua \
     tests/explosions.lua \
     tests/battle.lua \
+    tests/escape.lua \
     tests/game-over.lua \
     tests/vblank.lua \
     tests/vblank-lamp.lua \

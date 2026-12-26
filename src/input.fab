@@ -38,6 +38,23 @@ fn activate_current_cell()
             show_message(TEXT_NOTHING_TO_DO, NO_TEXT, NO_TEXT)
             break
 
+fn flee_in_direction(U direction)
+    escape_battle()
+    suppress_description = true
+    if direction == BUTTON_UP
+        player_y = dec_wrap(player_y)
+        set_player_y()
+    else if direction == BUTTON_DOWN
+        player_y = inc_wrap(player_y)
+        set_player_y()
+    else if direction == BUTTON_LEFT
+        player_x = dec_wrap(player_x)
+        set_player_x()
+    else
+        player_x = inc_wrap(player_x)
+        set_player_x()
+    visit_current_cell()
+
 fn pads_level()
     //Latch actionable edges and their Select modifier until rendering catches up.
     U new_pressed = pads[0].pressed & (BUTTON_A | BUTTON_B | BUTTON_DPAD)
@@ -80,6 +97,10 @@ fn pads_level()
             player_attack(false)
         else if pressed & BUTTON_B
             player_attack(true)
+        else
+            U direction = pressed & BUTTON_DPAD
+            if direction != 0
+                flee_in_direction(direction)
         return
 
     if pressed & BUTTON_A

@@ -43,6 +43,30 @@ fn enemy_attack() CCC/text
     subtract_strength(damage)
     return TEXT_IT_HITS_YOU
 
+fn escape_battle()
+    U cell = map[player_cell_index()] & CELL_TYPE
+    U type = cell_monster_type(cell)
+    CCC/text outcome = TEXT_IT_MISSED_YOU
+    U damage = 0
+    Bool hit = randb(80) >= 40 + dexterity
+    if hit
+        U attack = cell_monster_attack(cell)
+        damage = attack + randb((attack >> 1) + 1)
+        damage = reduce_damage(damage, armor + 1)
+        subtract_strength(damage)
+        if damage > 9
+            outcome = TEXT_HITS_YOU_00
+        else
+            outcome = TEXT_HITS_YOU_0
+
+    in_battle = false
+    show_message(TEXT_YOU_ESCAPE_THE_BATTLE, monster_names()[type], outcome)
+    if hit
+        if damage > 9
+            show_message_number2(TEXT_LINE3_ADDR + 10, damage)
+        else
+            show_message_number(TEXT_LINE3_ADDR + 10, damage)
+
 fn player_attack(Bool spell)
     U i = player_cell_index()
     U cell = map[i] & CELL_TYPE

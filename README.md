@@ -38,7 +38,7 @@ Shared label, glyph, text, HUD, and assertion helpers live in `tests/helpers.lua
 
 | Input | Action |
 | --- | --- |
-| D-pad | Move between cells; edges wrap around |
+| D-pad | Move between cells; edges wrap around. Leave battle while moving |
 | A | Use stairs, open chests, read books, drink from pools, trade, fight, or restart after game over |
 | B | Spend a flare, cast in battle, or leave a shop |
 | Select + A | Debug: toggle visibility of the whole floor |
@@ -72,6 +72,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Current-cell icon with map restoration and isolated palette updates
 - Cell-specific map palettes with cached attribute updates
 - Turn-based monster and boss battles with player/enemy stat HUD
+- Battle retreat with an enemy counterattack, matching the original damage formula
 - Central game-over mode with a clean A-button restart
 - Accurate GML monster names and all 16 CHR monster variants
 
