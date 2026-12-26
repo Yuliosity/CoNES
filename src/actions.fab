@@ -111,38 +111,45 @@ fn open_chest()
     CCC/text line2 = NO_TEXT
     CCC/text line3 = NO_TEXT
 
-    if outcome == 0
-        //Explosion damage will be added with player stats.
-        line2 = @"IT EXPLODES"
-    else if outcome == 1
-        if weapon < 3
-            weapon += 1
-            set_equipment_sprites()
-            line2 = @"YOU FIND A BETTER WEAPON"
-        else
-            amount = 10 + randb(11)
+    switch outcome
+        case 0
+            //Explosion damage will be added with player stats.
+            line2 = @"IT EXPLODES"
+            break
+        case 1
+            if weapon < 3
+                weapon += 1
+                set_equipment_sprites()
+                line2 = @"YOU FIND A BETTER WEAPON"
+            else
+                amount = 10 + randb(11)
+                add_gold(amount)
+                line2 = @"INSIDE YOU FIND 00 GOLD"
+                wide_number = true
+            break
+        case 2
+            if armor < 3
+                armor += 1
+                set_equipment_sprites()
+                line2 = @"YOU FIND A BETTER ARMOUR"
+            else
+                amount = 10 + randb(11)
+                add_gold(amount)
+                line2 = @"INSIDE YOU FIND 00 GOLD"
+                wide_number = true
+            break
+        case 3
+            line2 = @"THIS CHEST IS CURSED"
+            line3 = apply_curse(1 + randb(4))
+            break
+        case 4
+            amount = 1 + randb(6)
             add_gold(amount)
-            line2 = @"INSIDE YOU FIND 00 GOLD"
-            wide_number = true
-    else if outcome == 2
-        if armor < 3
-            armor += 1
-            set_equipment_sprites()
-            line2 = @"YOU FIND A BETTER ARMOUR"
-        else
-            amount = 10 + randb(11)
-            add_gold(amount)
-            line2 = @"INSIDE YOU FIND 00 GOLD"
-            wide_number = true
-    else if outcome == 3
-        line2 = @"THIS CHEST IS CURSED"
-        line3 = apply_curse(1 + randb(4))
-    else if outcome == 4
-        amount = 1 + randb(6)
-        add_gold(amount)
-        line2 = @"INSIDE YOU FIND 0 GOLD"
-    else
-        line2 = @"IT IS EMPTY"
+            line2 = @"INSIDE YOU FIND 0 GOLD"
+            break
+        default
+            line2 = @"IT IS EMPTY"
+            break
 
     show_message(@"YOU OPEN THE ANCIENT CHEST", line2, line3)
     if amount != 0
@@ -191,23 +198,29 @@ fn read_book()
     U outcome = randb(7)
     CCC/text line2 = NO_TEXT
     CCC/text line3 = NO_TEXT
-    if outcome == 0
-        strength = add_stat(strength, 5 + randb(6))
-        line2 = @"MANUAL OF STRENGTH"
-        line3 = @"STRENGTH INCREASED"
-    else if outcome == 1
-        intelligence = add_stat(intelligence, 5 + randb(6))
-        line2 = @"MANUAL OF INTELLIGENCE"
-        line3 = @"INTELLIGENCE INCREASED"
-    else if outcome == 2
-        dexterity = add_stat(dexterity, 5 + randb(6))
-        line2 = @"MANUAL OF DEXTERITY"
-        line3 = @"DEXTERITY INCREASED"
-    else if outcome == 3
-        line2 = @"THIS BOOK IS CURSED"
-        line3 = apply_curse(1 + randb(5))
-    else
-        line2 = @"IT IS SOME USELESS POETRY"
+    switch outcome
+        case 0
+            strength = add_stat(strength, 5 + randb(6))
+            line2 = @"MANUAL OF STRENGTH"
+            line3 = @"STRENGTH INCREASED"
+            break
+        case 1
+            intelligence = add_stat(intelligence, 5 + randb(6))
+            line2 = @"MANUAL OF INTELLIGENCE"
+            line3 = @"INTELLIGENCE INCREASED"
+            break
+        case 2
+            dexterity = add_stat(dexterity, 5 + randb(6))
+            line2 = @"MANUAL OF DEXTERITY"
+            line3 = @"DEXTERITY INCREASED"
+            break
+        case 3
+            line2 = @"THIS BOOK IS CURSED"
+            line3 = apply_curse(1 + randb(5))
+            break
+        default
+            line2 = @"IT IS SOME USELESS POETRY"
+            break
 
     show_message(@"YOU READ THE BOOK", line2, line3)
 
@@ -215,24 +228,31 @@ fn drink_pool()
     U outcome = randb(6)
     U amount = 1 + randb(5)
     CCC/text feeling
-    if outcome == 0
-        strength = add_stat(strength, amount)
-        feeling = @"YOU FEEL STRONGER"
-    else if outcome == 1
-        subtract_strength(amount)
-        feeling = @"YOU FEEL WEAKER"
-    else if outcome == 2
-        intelligence = add_stat(intelligence, amount)
-        feeling = @"YOU FEEL SMARTER"
-    else if outcome == 3
-        subtract_intelligence(amount)
-        feeling = @"YOU FEEL DUMBER"
-    else if outcome == 4
-        dexterity = add_stat(dexterity, amount)
-        feeling = @"YOU FEEL NIMBLER"
-    else
-        subtract_dexterity(amount)
-        feeling = @"YOU FEEL CLUMSIER"
+    switch outcome
+        case 0
+            strength = add_stat(strength, amount)
+            feeling = @"YOU FEEL STRONGER"
+            break
+        case 1
+            subtract_strength(amount)
+            feeling = @"YOU FEEL WEAKER"
+            break
+        case 2
+            intelligence = add_stat(intelligence, amount)
+            feeling = @"YOU FEEL SMARTER"
+            break
+        case 3
+            subtract_intelligence(amount)
+            feeling = @"YOU FEEL DUMBER"
+            break
+        case 4
+            dexterity = add_stat(dexterity, amount)
+            feeling = @"YOU FEEL NIMBLER"
+            break
+        case 5
+            subtract_dexterity(amount)
+            feeling = @"YOU FEEL CLUMSIER"
+            break
 
     action = ACT_DRAW_HUD
     show_message(@"YOU DRINK FROM THE POOL", feeling, NO_TEXT)
