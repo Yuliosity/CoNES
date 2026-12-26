@@ -20,6 +20,7 @@ for test in \
     tests/commands.lua \
     tests/consumed-commands.lua \
     tests/input-buffering.lua \
+    tests/hud-dirty.lua \
     tests/current-icon.lua \
     tests/books.lua \
     tests/curses.lua \
