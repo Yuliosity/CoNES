@@ -50,6 +50,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Up to two linked stair pairs per floor, seven unique artefacts, a lamp, and final-boss placement
 - Safe starting position in an empty cell on floor 1
 - Incremental floor and cell rendering during vblank
+- One-shot input buffering while rendering is busy
 - Gold, flare, artefact, and lamp pickups
 - Eight-bit artefact/lamp inventory with right-panel icons
 - Chest opening and four-level weapon/armour equipment sprites

@@ -1,5 +1,9 @@
 //Current-cell activation and controller input.
 
+vars /player
+    U pending_buttons = 0
+    Bool pending_select = false
+
 fn activate_current_cell()
     U cell = map[player_cell_index()] & CELL_TYPE
     switch cell
@@ -35,6 +39,13 @@ fn activate_current_cell()
             break
 
 fn pads_level()
+    //Latch actionable edges and their Select modifier until rendering catches up.
+    U new_pressed = pads[0].pressed & (BUTTON_A | BUTTON_B | BUTTON_DPAD)
+    if new_pressed != 0
+        pending_buttons |= new_pressed
+        if pads[0].held & BUTTON_SELECT
+            pending_select = true
+
     //Do not move or process another cell while the PPU is busy.
     if action != ACT_NOTHING || attributes_pending || inventory_dirty != 0 || commands_dirty != 0 || message_line != 0
         return
@@ -42,7 +53,10 @@ fn pads_level()
         process_current_cell()
         return
 
-    U pressed = pads[0].pressed
+    U pressed = pending_buttons
+    Bool select = pending_select
+    pending_buttons = 0
+    pending_select = false
     if in_shop
         if pressed & BUTTON_A
             buy_potion()
@@ -69,7 +83,7 @@ fn pads_level()
         return
 
     if pressed & BUTTON_A
-        if pads[0].held & BUTTON_SELECT
+        if select
             //Debug: show/hide every cell.
             visible_debug = !visible_debug
             queue_draw_floor()
@@ -78,7 +92,7 @@ fn pads_level()
     else if pressed & BUTTON_B
         use_flare()
     else if pressed & BUTTON_UP
-        if pads[0].held & BUTTON_SELECT
+        if select
             //Debug: move between floors.
             player_z = dec_wrap(player_z)
             visit_new_floor()
@@ -87,7 +101,7 @@ fn pads_level()
             set_player_y()
             visit_current_cell()
     else if pressed & BUTTON_DOWN
-        if pads[0].held & BUTTON_SELECT
+        if select
             //Debug: move between floors.
             player_z = inc_wrap(player_z)
             visit_new_floor()
