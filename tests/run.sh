@@ -19,6 +19,7 @@ for test in \
     tests/monster-tiles.lua \
     tests/commands.lua \
     tests/consumed-commands.lua \
+    tests/command-caching.lua \
     tests/input-buffering.lua \
     tests/hud-dirty.lua \
     tests/current-icon.lua \

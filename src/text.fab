@@ -208,7 +208,7 @@ vars /messages
 vars /commands
     CCC/text command_text1 = NO_TEXT
     CCC/text command_text2 = NO_TEXT
-    U commands_dirty = 0
+    U commands_dirty = 3
 
 fn text_length(CCC/text text) U
     U length = 0
@@ -254,9 +254,14 @@ fn show_message_digits(UU addr, U first, U second, U third)
     message_number_wide = false
 
 fn set_commands(CCC/text command1, CCC/text command2)
-    command_text1 = command1
-    command_text2 = command2
-    commands_dirty = 3
+    U dirty = 0
+    if command_text1 != command1
+        command_text1 = command1
+        dirty = 1
+    if command_text2 != command2
+        command_text2 = command2
+        dirty |= 2
+    commands_dirty |= dirty
 
 //Commands occupy at most eight tiles, including blank space to erase old text.
 fn draw_command(UU addr, CCC/text text)
