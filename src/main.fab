@@ -48,7 +48,6 @@ vars /level
     U[25] attribute_buffer = U[25]()
     U[FLOOR_CELL_COUNT] floor_tile_buffer = U[FLOOR_CELL_COUNT]()
     U attribute_cursor = 0
-    Bool attributes_pending = false
     Bool visible_debug = false
     Bool process_cell = false
     Bool suppress_description = false

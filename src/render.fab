@@ -144,10 +144,8 @@ fn prepare_attributes()
             changed = true
     if !changed
         attribute_cursor = 0
-        attributes_pending = false
         return
     attribute_cursor = 25
-    attributes_pending = true
 
 ct U FLOOR_CELLS_PER_VBLANK = 6
 
@@ -190,8 +188,6 @@ fn render_attributes()
             {PPUDATA}(attribute_buffer[i])
             attribute_cache[i] = attribute_buffer[i]
             written += 1
-    if attribute_cursor == 0
-        attributes_pending = false
 
 //A logical attribute row is five contiguous bytes in the PPU's eight-byte rows.
 fn render_floor_attributes()
@@ -207,8 +203,6 @@ fn render_floor_attributes()
         U value = attribute_buffer[first + i]
         {PPUDATA}(value)
         attribute_cache[first + i] = value
-    if attribute_cursor == 0
-        attributes_pending = false
 
 fn draw_inventory_item()
     U bit = 1
@@ -297,23 +291,30 @@ fn render_floor()
 fn redraw()
 : +inline
     {PPUSTATUS}()
-    if action == ACT_DRAW_HUD
-        draw_hud()
-        action = ACT_NOTHING
-    else if action == ACT_DRAW_CELL
-        show_current_cell()
-    else if action == ACT_DRAW_FLOOR
-        render_floor()
-    else if action == ACT_DRAW_ICON
-        show_current_icon()
-    else if attributes_pending
-        render_attributes()
-    else if inventory_dirty != 0
-        draw_inventory_item()
-    else if commands_dirty != 0
-        render_commands()
-    else if message_line != 0
-        render_text()
+    switch action
+        case ACT_DRAW_HUD
+            draw_hud()
+            action = ACT_NOTHING
+            break
+        case ACT_DRAW_CELL
+            show_current_cell()
+            break
+        case ACT_DRAW_FLOOR
+            render_floor()
+            break
+        case ACT_DRAW_ICON
+            show_current_icon()
+            break
+        default
+            if attribute_cursor != 0
+                render_attributes()
+            else if inventory_dirty != 0
+                draw_inventory_item()
+            else if commands_dirty != 0
+                render_commands()
+            else if message_line != 0
+                render_text()
+            break
 
 fn set_player_x()
     U scr_x = LEFT_SCREEN + U(player_x * 24)

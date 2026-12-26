@@ -47,7 +47,7 @@ fn pads_level()
             pending_select = true
 
     //Do not move or process another cell while the PPU is busy.
-    if action != ACT_NOTHING || attributes_pending || inventory_dirty != 0 || commands_dirty != 0 || message_line != 0
+    if action != ACT_NOTHING || attribute_cursor != 0 || inventory_dirty != 0 || commands_dirty != 0 || message_line != 0
         return
     if process_cell
         process_current_cell()
