@@ -7,13 +7,13 @@ fn activate_current_cell()
             player_z = inc_wrap(player_z)
             visit_new_floor()
             suppress_description = true
-            show_message(@"YOU WENT UPSTAIRS", NO_TEXT, NO_TEXT)
+            show_message(TEXT_YOU_WENT_UPSTAIRS, NO_TEXT, NO_TEXT)
             break
         case STAIRS_DOWN
             player_z = dec_wrap(player_z)
             visit_new_floor()
             suppress_description = true
-            show_message(@"YOU WENT DOWNSTAIRS", NO_TEXT, NO_TEXT)
+            show_message(TEXT_YOU_WENT_DOWNSTAIRS, NO_TEXT, NO_TEXT)
             break
         case CHEST
             open_chest()
@@ -31,7 +31,7 @@ fn activate_current_cell()
             drink_pool()
             break
         default
-            show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
+            show_message(TEXT_NOTHING_TO_DO, NO_TEXT, NO_TEXT)
             break
 
 fn pads_level()

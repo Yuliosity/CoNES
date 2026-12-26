@@ -1,14 +1,5 @@
 //Monster data and turn-based combat.
 
-//Monster names from ConE1/objects/o_init/Alarm_0.gml, indexed by full type.
-ct fn monster_names() CCC/text[17]
-    CCC/text[17] res = CCC/text[17](
-        @"GOBLIN", @"IMP", @"SKELETON", @"RAT",
-        @"SNAKE", @"GREMLIN", @"KOBOLD", @"ZOMBIE",
-        @"DRIDER", @"HYDRAL", @"ORC", @"VAMPIRE",
-        @"CHIMERA", @"OGRE", @"ENCHARMOR", @"DRAGON", @"NIKOLAI")
-    return res
-
 fn cell_monster_type(U cell) U
     if is_final_boss(cell)
         return 16
@@ -47,13 +38,13 @@ fn hurt_player(U damage)
 
 fn enemy_attack() CCC/text
     if randb(80) < 40 + dexterity
-        return @"IT MISSED YOU"
+        return TEXT_IT_MISSED_YOU
     U damage = randb(cell_monster_attack(map[player_cell_index()] & CELL_TYPE))
     damage = reduce_damage(damage, armor + 1)
     if damage == 0
         damage = 1
     hurt_player(damage)
-    return @"IT HITS YOU"
+    return TEXT_IT_HITS_YOU
 
 fn player_attack(Bool spell)
     U i = player_cell_index()
@@ -67,19 +58,19 @@ fn player_attack(Bool spell)
     U damage = 0
     CCC/text line1
     if !spell && (curses & CURSE_BOOKSTUCK)
-        line1 = @"HANDS TRAPPED BY BOOK"
+        line1 = TEXT_HANDS_TRAPPED_BY_BOOK
     else if randb(40) < accuracy
         if spell
             damage = 1 + (intelligence >> 2) + randb(6)
-            line1 = @"YOUR SPELL HITS"
+            line1 = TEXT_YOUR_SPELL_HITS
         else
             damage = 1 + weapon + (strength >> 3) + randb(4)
-            line1 = @"YOU HIT A MONSTER"
+            line1 = TEXT_YOU_HIT_A_MONSTER
     else
         if spell
-            line1 = @"YOUR SPELL FAILED"
+            line1 = TEXT_YOUR_SPELL_FAILED
         else
-            line1 = @"YOU MISSED A MONSTER"
+            line1 = TEXT_YOU_MISSED_A_MONSTER
 
     if !spell && damage > 1 && (curses & CURSE_UNLUCKY)
         damage = 1 + randb(damage)
@@ -93,14 +84,14 @@ fn player_attack(Bool spell)
         U reward = 1 + randb(type + 1)
         add_gold(reward)
         if type == 16
-            line1 = @"NIKOLAI WAS DEFEATED"
+            line1 = TEXT_NIKOLAI_WAS_DEFEATED
         else
-            line1 = @"YOU DEFEATED A MONSTER"
+            line1 = TEXT_YOU_DEFEATED_A_MONSTER
         if reward > 9
-            show_message(line1, @"YOU GET 00 GOLD", NO_TEXT)
+            show_message(line1, TEXT_YOU_GET_00_GOLD, NO_TEXT)
             show_message_number2(TEXT_LINE2_ADDR + 8, reward)
         else
-            show_message(line1, @"YOU GET 0 GOLD", NO_TEXT)
+            show_message(line1, TEXT_YOU_GET_0_GOLD, NO_TEXT)
             show_message_number(TEXT_LINE2_ADDR + 8, reward)
         return
 

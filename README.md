@@ -19,7 +19,7 @@ This produces `cones.nes`, an NROM ROM.
 - `src/combat.fab`: monster data and turn-based battles
 - `src/input.fab`: current-cell activation and controller input
 - `src/render.fab`: nametable, attribute, HUD, and sprite rendering
-- `src/text.fab`: message and command text rendering
+- `src/text.fab`: user-facing strings, text tables, and message/command rendering
 - `src/cells.fab`: packed-cell definitions and lookup tables
 - `lib/`: generic NES hardware and RNG helpers, taken from the NESFab standard library
 - `assets/`: graphics, nametable, and audio assets

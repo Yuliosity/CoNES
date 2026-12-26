@@ -4,37 +4,37 @@
 fn update_commands(U cell)
     switch cell
         case STAIRS_DOWN
-            set_commands(@"GO DOWN", @"FLARE")
+            set_commands(TEXT_GO_DOWN, TEXT_FLARE)
             break
         case STAIRS_UP
-            set_commands(@"GO UP", @"FLARE")
+            set_commands(TEXT_GO_UP, TEXT_FLARE)
             break
         case CHEST
-            set_commands(@"OPEN", @"FLARE")
+            set_commands(TEXT_OPEN, TEXT_FLARE)
             break
         case BOOK
-            set_commands(@"READ", @"FLARE")
+            set_commands(TEXT_READ, TEXT_FLARE)
             break
         case SINKHOLE
-            set_commands(@"FALLING", @"FLARE")
+            set_commands(TEXT_FALLING, TEXT_FLARE)
             break
         case POOL
-            set_commands(@"DRINK", @"FLARE")
+            set_commands(TEXT_DRINK, TEXT_FLARE)
             break
         case WARP
-            set_commands(@"WARPING", @"FLARE")
+            set_commands(TEXT_WARPING, TEXT_FLARE)
             break
         case ORB
-            set_commands(@"GAZE", @"FLARE")
+            set_commands(TEXT_GAZE, TEXT_FLARE)
             break
         case VENDOR
-            set_commands(@"TRADE", @"FLARE")
+            set_commands(TEXT_TRADE, TEXT_FLARE)
             break
         default
             if is_hostile(cell)
-                set_commands(@"FIGHT", @"CAST")
+                set_commands(TEXT_FIGHT, TEXT_CAST)
             else
-                set_commands(NO_TEXT, @"FLARE")
+                set_commands(NO_TEXT, TEXT_FLARE)
             break
 
 fn visit_current_cell()
@@ -71,7 +71,7 @@ fn process_current_cell()
             describe = false
             CCC/text outcome = enemy_attack()
             action = ACT_DRAW_HUD
-            show_message(@"YOU STUMBLE UPON", monster_names()[cell_monster_type(cell)], outcome)
+            show_message(TEXT_YOU_STUMBLE_UPON, monster_names()[cell_monster_type(cell)], outcome)
 
     if cell == WARP
         player_x = randb(6)
@@ -81,29 +81,29 @@ fn process_current_cell()
         set_player_y()
         visit_new_floor()
         suppress_description = true
-        show_message(@"YOU ARE BEING TELEPORTED", NO_TEXT, NO_TEXT)
+        show_message(TEXT_YOU_ARE_BEING_TELEPORTED, NO_TEXT, NO_TEXT)
         return
     else if cell == SINKHOLE
         player_z = dec_wrap(player_z)
         visit_new_floor()
         suppress_description = true
-        show_message(@"YOU FALL INTO A SINKHOLE", NO_TEXT, NO_TEXT)
+        show_message(TEXT_YOU_FALL_INTO_A_SINKHOLE, NO_TEXT, NO_TEXT)
         return
 
     Bool collected = false
     if cell == COIN
         U amount = 1 + randb(5)
         add_gold(amount)
-        show_message(@"YOU FOUND 0 GOLD", NO_TEXT, NO_TEXT)
+        show_message(TEXT_YOU_FOUND_0_GOLD, NO_TEXT, NO_TEXT)
         show_message_number(TEXT_LINE1_ADDR + 10, amount)
         collected = true
     else if cell == FLARE
         U amount = 1 + randb(3)
         add_flares(amount)
         if amount == 1
-            show_message(@"YOU FOUND 0 FLARE", NO_TEXT, NO_TEXT)
+            show_message(TEXT_YOU_FOUND_0_FLARE, NO_TEXT, NO_TEXT)
         else
-            show_message(@"YOU FOUND 0 FLARES", NO_TEXT, NO_TEXT)
+            show_message(TEXT_YOU_FOUND_0_FLARES, NO_TEXT, NO_TEXT)
         show_message_number(TEXT_LINE1_ADDR + 10, amount)
         collected = true
     else if (cell & $70) == UNIQUE_ITEM
@@ -113,14 +113,14 @@ fn process_current_cell()
         collect_inventory_item(type)
         curses &= ~bit
         if type == 7
-            show_message(@"YOU FOUND A LAMP", @"IT ILLUMINATES ROOMS", @"AROUND YOU")
+            show_message(TEXT_YOU_FOUND_A_LAMP, TEXT_IT_ILLUMINATES_ROOMS, TEXT_AROUND_YOU)
         else if type == 6 && (curses & CURSES_SIGN_CLEARS)
             curses &= ~CURSES_SIGN_CLEARS
-            show_message(@"YOU FOUND AN ARTEFACT", @"IT CURES EVERYTHING", NO_TEXT)
+            show_message(TEXT_YOU_FOUND_AN_ARTEFACT, TEXT_IT_CURES_EVERYTHING, NO_TEXT)
         else if was_cursed
-            show_message(@"YOU FOUND AN ARTEFACT", @"YOU ARE NO LONGER", curse_names()[type + 1])
+            show_message(TEXT_YOU_FOUND_AN_ARTEFACT, TEXT_YOU_ARE_NO_LONGER, curse_names()[type + 1])
         else
-            show_message(@"YOU FOUND AN ARTEFACT", artefact_names()[type], NO_TEXT)
+            show_message(TEXT_YOU_FOUND_AN_ARTEFACT, artefact_names()[type], NO_TEXT)
         collected = true
 
     if collected
@@ -131,14 +131,14 @@ fn process_current_cell()
 
 fn use_flare()
     if flares == 0
-        show_message(@"YOU HAVE NO FLARES", NO_TEXT, NO_TEXT)
+        show_message(TEXT_YOU_HAVE_NO_FLARES, NO_TEXT, NO_TEXT)
         return
     flares -= 1
     action = ACT_DRAW_HUD
     if map_memory_blocked()
-        show_message(@"FLARES ARE USELESS NOW", NO_TEXT, NO_TEXT)
+        show_message(TEXT_FLARES_ARE_USELESS_NOW, NO_TEXT, NO_TEXT)
         return
-    show_message(@"YOU LIGHT A FLARE", NO_TEXT, NO_TEXT)
+    show_message(TEXT_YOU_LIGHT_A_FLARE, NO_TEXT, NO_TEXT)
 
     U left = dec_wrap(player_x)
     U right = inc_wrap(player_x)
