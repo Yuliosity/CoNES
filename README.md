@@ -56,6 +56,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Gold, flare, artefact, and lamp pickups
 - Eight-bit artefact/lamp inventory with right-panel icons
 - Chest opening and four-level weapon/armour equipment sprites
+- Chest explosions dealing 1-3 strength damage, matching the original
 - Books with stat increases, useless poetry, and curse messages
 - Cursed chests/books, artefact protection, and curse cleansing
 - Blindness/Forgetfulness map effects and flare suppression

@@ -33,6 +33,7 @@ for test in \
     tests/pools.lua \
     tests/orbs.lua \
     tests/equipment.lua \
+    tests/explosions.lua \
     tests/battle.lua \
     tests/game-over.lua \
     tests/vblank.lua \
