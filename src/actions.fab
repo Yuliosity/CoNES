@@ -41,26 +41,37 @@ ct fn protection_messages() CCC/text[7]
 
 //Room descriptions use the English text from ConE1/objects/o_init/Alarm_0.gml.
 fn describe_cell(U cell)
-    if cell == EMPTY
-        show_message(@"THIS ROOM IS EMPTY", NO_TEXT, NO_TEXT)
-    else if cell == STAIRS_DOWN
-        show_message(@"YOU CAN GO DOWNSTAIRS", NO_TEXT, NO_TEXT)
-    else if cell == STAIRS_UP
-        show_message(@"YOU CAN GO UPSTAIRS", NO_TEXT, NO_TEXT)
-    else if cell == CHEST
-        show_message(@"YOU FOUND AN ANCIENT CHEST", NO_TEXT, NO_TEXT)
-    else if cell == BOOK
-        show_message(@"YOU FOUND A BOOK", NO_TEXT, NO_TEXT)
-    else if cell == POOL
-        show_message(@"YOU FOUND A POOL", NO_TEXT, NO_TEXT)
-    else if cell == ORB
-        show_message(@"YOU FOUND A CRYSTAL ORB", NO_TEXT, NO_TEXT)
-    else if cell == VENDOR
-        show_message(@"YOU ENCOUNTER A VENDOR", NO_TEXT, NO_TEXT)
-    else if is_hostile(cell)
-        show_message(@"YOU ENCOUNTER", monster_names()[cell_monster_type(cell)], @"IT LOOKS AGGRESSIVE")
-    else
-        show_message(@"???", NO_TEXT, NO_TEXT)
+    switch cell
+        case EMPTY
+            show_message(@"THIS ROOM IS EMPTY", NO_TEXT, NO_TEXT)
+            break
+        case STAIRS_DOWN
+            show_message(@"YOU CAN GO DOWNSTAIRS", NO_TEXT, NO_TEXT)
+            break
+        case STAIRS_UP
+            show_message(@"YOU CAN GO UPSTAIRS", NO_TEXT, NO_TEXT)
+            break
+        case CHEST
+            show_message(@"YOU FOUND AN ANCIENT CHEST", NO_TEXT, NO_TEXT)
+            break
+        case BOOK
+            show_message(@"YOU FOUND A BOOK", NO_TEXT, NO_TEXT)
+            break
+        case POOL
+            show_message(@"YOU FOUND A POOL", NO_TEXT, NO_TEXT)
+            break
+        case ORB
+            show_message(@"YOU FOUND A CRYSTAL ORB", NO_TEXT, NO_TEXT)
+            break
+        case VENDOR
+            show_message(@"YOU ENCOUNTER A VENDOR", NO_TEXT, NO_TEXT)
+            break
+        default
+            if is_hostile(cell)
+                show_message(@"YOU ENCOUNTER", monster_names()[cell_monster_type(cell)], @"IT LOOKS AGGRESSIVE")
+            else
+                show_message(@"???", NO_TEXT, NO_TEXT)
+            break
 
 fn type_bit(U type) U
     U bit = 1

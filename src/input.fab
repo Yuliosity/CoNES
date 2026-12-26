@@ -2,28 +2,37 @@
 
 fn activate_current_cell()
     U cell = map[player_cell_index()] & CELL_TYPE
-    if cell == STAIRS_UP
-        player_z = inc_wrap(player_z)
-        visit_new_floor()
-        suppress_description = true
-        show_message(@"YOU WENT UPSTAIRS", NO_TEXT, NO_TEXT)
-    else if cell == STAIRS_DOWN
-        player_z = dec_wrap(player_z)
-        visit_new_floor()
-        suppress_description = true
-        show_message(@"YOU WENT DOWNSTAIRS", NO_TEXT, NO_TEXT)
-    else if cell == CHEST
-        open_chest()
-    else if cell == BOOK
-        read_book()
-    else if cell == VENDOR
-        open_vendor()
-    else if cell == ORB
-        gaze_orb()
-    else if cell == POOL
-        drink_pool()
-    else
-        show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
+    switch cell
+        case STAIRS_UP
+            player_z = inc_wrap(player_z)
+            visit_new_floor()
+            suppress_description = true
+            show_message(@"YOU WENT UPSTAIRS", NO_TEXT, NO_TEXT)
+            break
+        case STAIRS_DOWN
+            player_z = dec_wrap(player_z)
+            visit_new_floor()
+            suppress_description = true
+            show_message(@"YOU WENT DOWNSTAIRS", NO_TEXT, NO_TEXT)
+            break
+        case CHEST
+            open_chest()
+            break
+        case BOOK
+            read_book()
+            break
+        case VENDOR
+            open_vendor()
+            break
+        case ORB
+            gaze_orb()
+            break
+        case POOL
+            drink_pool()
+            break
+        default
+            show_message(@"NOTHING TO DO", NO_TEXT, NO_TEXT)
+            break
 
 fn pads_level()
     //Do not move or process another cell while the PPU is busy.

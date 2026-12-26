@@ -2,28 +2,40 @@
 
 //Command labels follow the interface_text mapping in o_map/Draw_0.gml.
 fn update_commands(U cell)
-    if cell == STAIRS_DOWN
-        set_commands(@"GO DOWN", @"FLARE")
-    else if cell == STAIRS_UP
-        set_commands(@"GO UP", @"FLARE")
-    else if cell == CHEST
-        set_commands(@"OPEN", @"FLARE")
-    else if cell == BOOK
-        set_commands(@"READ", @"FLARE")
-    else if cell == SINKHOLE
-        set_commands(@"FALLING", @"FLARE")
-    else if cell == POOL
-        set_commands(@"DRINK", @"FLARE")
-    else if cell == WARP
-        set_commands(@"WARPING", @"FLARE")
-    else if cell == ORB
-        set_commands(@"GAZE", @"FLARE")
-    else if cell == VENDOR
-        set_commands(@"TRADE", @"FLARE")
-    else if is_hostile(cell)
-        set_commands(@"FIGHT", @"CAST")
-    else
-        set_commands(NO_TEXT, @"FLARE")
+    switch cell
+        case STAIRS_DOWN
+            set_commands(@"GO DOWN", @"FLARE")
+            break
+        case STAIRS_UP
+            set_commands(@"GO UP", @"FLARE")
+            break
+        case CHEST
+            set_commands(@"OPEN", @"FLARE")
+            break
+        case BOOK
+            set_commands(@"READ", @"FLARE")
+            break
+        case SINKHOLE
+            set_commands(@"FALLING", @"FLARE")
+            break
+        case POOL
+            set_commands(@"DRINK", @"FLARE")
+            break
+        case WARP
+            set_commands(@"WARPING", @"FLARE")
+            break
+        case ORB
+            set_commands(@"GAZE", @"FLARE")
+            break
+        case VENDOR
+            set_commands(@"TRADE", @"FLARE")
+            break
+        default
+            if is_hostile(cell)
+                set_commands(@"FIGHT", @"CAST")
+            else
+                set_commands(NO_TEXT, @"FLARE")
+            break
 
 fn visit_current_cell()
     update_commands(map[player_cell_index()] & CELL_TYPE)
