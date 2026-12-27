@@ -58,6 +58,7 @@ ct U LAMP_BIT = $80
 
 vars /level
     U[MAP_CELL_COUNT] map
+    U[MAP_CELL_COUNT] monster_stuck = U[MAP_CELL_COUNT]()
     U[25] attribute_cache = U[25]()
     U[25] attribute_buffer = U[25]()
     U[FLOOR_CELL_COUNT] floor_tile_buffer = U[FLOOR_CELL_COUNT]()
@@ -90,6 +91,8 @@ vars /player
     Bool game_over_active = false
     Bool in_shop = false
     U shop_selection = 0
+    Bool in_spell_menu = false
+    U spell_selection = 0
 
 nmi main_nmi()
     redraw()
@@ -196,6 +199,7 @@ mode main()
     while true
         update_pads()
         pads_level()
+        update_web_sprite()
         nmi
 
 chrrom

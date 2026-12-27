@@ -43,9 +43,25 @@ fn enemy_attack() CCC/text
     subtract_strength(damage)
     return TEXT_IT_HITS_YOU
 
+fn cast_web()
+    U i = player_cell_index()
+    monster_stuck[i] = 1 + randb(5)
+    subtract_intelligence(1)
+    player_attack(false)
+
 fn escape_battle()
     U cell = map[player_cell_index()] & CELL_TYPE
     U type = cell_monster_type(cell)
+    U i = player_cell_index()
+    if monster_stuck[i] != 0
+        monster_stuck[i] -= 1
+        CCC/text outcome = TEXT_STUCK_IN_THE_WEB
+        if monster_stuck[i] == 0
+            outcome = TEXT_THE_WEB_JUST_BROKE
+        in_battle = false
+        show_message(TEXT_YOU_ESCAPE_THE_BATTLE, monster_names()[type], outcome)
+        return
+
     CCC/text outcome = TEXT_IT_MISSED_YOU
     U damage = 0
     Bool hit = randb(80) >= 40 + dexterity
@@ -117,7 +133,17 @@ fn player_attack(Bool spell)
     if damage != 0
         store_monster_hp(i, cell, hp - damage)
 
-    CCC/text line2 = enemy_attack()
+    CCC/text line2
+    CCC/text line3 = NO_TEXT
+    if monster_stuck[i] != 0
+        monster_stuck[i] -= 1
+        line2 = monster_names()[type]
+        if monster_stuck[i] == 0
+            line3 = TEXT_THE_WEB_JUST_BROKE
+        else
+            line3 = TEXT_STUCK_IN_THE_WEB
+    else
+        line2 = enemy_attack()
 
     action = ACT_DRAW_HUD
-    show_message(line1, line2, NO_TEXT)
+    show_message(line1, line2, line3)

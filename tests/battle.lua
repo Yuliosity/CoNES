@@ -132,18 +132,20 @@ emu.addEventCallback(function()
             assert_result(cell >= 0x10 and cell <= 0x1F and hp <= boss_hp - 3 and hp >= boss_hp - 6, string.format("second hit reads boss HP correctly: before=%d after=%d cell=%02X", boss_hp, hp, cell))
             assert_result(H.read_hud(0x22D3) == hp and H.read_hud(0x22F3) == 27 and H.read_hud(0x2313) == 32, "second-hit boss HP/AP/IQ HUD")
             emu.write(INTELLIGENCE, 40, emu.memType.nesMemory)
-            state = "boss_fight"
+            state = "boss_spell_menu"
             press({ b = true })
+        elseif state == "boss_spell_menu" then
+            press({ right = true })
+            state = "boss_cast"
+        elseif state == "boss_cast" then
+            press({ a = true })
+            state = "boss_fight"
         elseif state == "boss_fight" then
-            if emu.read(IN_BATTLE, emu.memType.nesDebug) == 1 then
-                press({ b = true })
-            else
-                check_reward("boss")
-                assert_result(H.read_text(0x2342) == "NIKOLAI WAS DEFEATED", "boss victory preserves Nikolai type")
-                assert_result(H.read_hud(0x22D3) == 0, "boss HUD clears after victory")
-                set_next_cell(0x40)
-                state = "counter_encounter"
-            end
+            check_reward("boss")
+            assert_result(H.read_text(0x2342) == "NIKOLAI WAS DEFEATED", "boss victory preserves Nikolai type")
+            assert_result(H.read_hud(0x22D3) == 0, "boss HUD clears after victory")
+            set_next_cell(0x40)
+            state = "counter_encounter"
         elseif state == "counter_encounter" then
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "counterattack monster encounter")
             emu.write(DEXTERITY, 0, emu.memType.nesMemory)

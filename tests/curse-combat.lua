@@ -99,7 +99,11 @@ emu.addEventCallback(function()
         emu.write(DEXTERITY, 40, emu.memType.nesMemory)
         seed(1, 1)
         press({ b = true })
-    elseif frame == 320 then
+    elseif frame == 290 then
+        press({ right = true })
+    elseif frame == 310 then
+        press({ a = true })
+    elseif frame == 340 then
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 0 and emu.read(current_address(), emu.memType.nesDebug) == 0x80, "Bookstuck allows a winning spell")
 
         emu.write(STRENGTH, 8, emu.memType.nesMemory)
@@ -108,18 +112,18 @@ emu.addEventCallback(function()
         emu.write(WEAPON, 0, emu.memType.nesMemory)
         emu.write(ARMOR, 0, emu.memType.nesMemory)
         setup_encounter(0x7F, 0, 0)
-    elseif frame == 370 then
+    elseif frame == 390 then
         assert_result(current_hp() == 8 and emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "Bad Luck comparison encounter")
         seed(139, 3)
         press({ a = true })
-    elseif frame == 420 then
+    elseif frame == 440 then
         normal_damage = 8 - current_hp()
         assert_result(normal_damage == 5, string.format("normal physical damage=%d", normal_damage))
         emu.write(current_address(), 0x7F, emu.memType.nesMemory)
         emu.write(CURSES, 0x10, emu.memType.nesMemory)
         seed(139, 3)
         press({ a = true })
-    elseif frame == 470 then
+    elseif frame == 490 then
         local cursed_damage = 8 - current_hp()
         assert_result(cursed_damage == 1 and cursed_damage < normal_damage, string.format("Bad Luck reduces damage=%d", cursed_damage))
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "Bad Luck attack leaves surviving monster")

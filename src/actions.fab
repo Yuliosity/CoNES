@@ -76,6 +76,7 @@ fn apply_curse(U curse) CCC/text
 fn consume_current_cell()
     U i = player_cell_index()
     map[i] &= CELL_KNOWN
+    monster_stuck[i] = 0
     update_commands(EMPTY)
     queue_current_redraw(false, true)
 

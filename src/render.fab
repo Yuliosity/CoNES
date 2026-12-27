@@ -1,13 +1,15 @@
 //Nametable, attribute, HUD, and sprite rendering.
 
 ct fn equipment_metasprite(U base, U attributes) U{}
-    return make_metasprite(0, Ms{}(
-        Ms(0, 0, base, attributes),
-        Ms(8, 0, base + 2, attributes)))
+    return make_metasprite(attributes, Ms{}(
+        Ms(0, 0, base, 0),
+        Ms(8, 0, base + 2, 0)))
 
 data /sprites
     [] player_metasprite
         (equipment_metasprite($05, 0))
+    [] web_metasprite
+        (equipment_metasprite($41, 3))
 
     [] weapon_metasprite_0
         (equipment_metasprite($21, 1))
@@ -61,6 +63,8 @@ ct UU INTELLIGENCE_ADDR = $22FC
 ct UU DEXTERITY_ADDR = $231C
 ct UU CURRENT_ICON_ADDR = $22CD
 ct UU CURRENT_ICON_ATTR_ADDR = $23EB
+ct U WEB_ICON_X = 104
+ct U WEB_ICON_Y = 176
 
 ct U HUD_FLOOR = 0
 ct U HUD_GOLD = 1
@@ -354,6 +358,13 @@ fn redraw()
             else if message_line != 0
                 render_text()
             break
+
+fn update_web_sprite()
+    if in_battle && monster_stuck[player_cell_index()] != 0
+        push_oam_metasprite_u(WEB_OAM, WEB_ICON_X, WEB_ICON_Y, @web_metasprite)
+    else
+        set_oam_y(WEB_OAM, $FF)
+        set_oam_y(WEB_OAM + 4, $FF)
 
 fn set_player_x()
     U scr_x = LEFT_SCREEN + U(player_x * 24)

@@ -38,6 +38,33 @@ fn activate_current_cell()
             show_message(TEXT_NOTHING_TO_DO, NO_TEXT, NO_TEXT)
             break
 
+fn show_spell_menu()
+    set_commands(TEXT_CAST, TEXT_CANCEL)
+    if spell_selection == 0
+        show_message(TEXT_WEB, TEXT_A_CAST_B_CANCEL, NO_TEXT)
+    else
+        show_message(TEXT_FIREBALL, TEXT_A_CAST_B_CANCEL, NO_TEXT)
+
+fn open_spell_menu()
+    in_spell_menu = true
+    spell_selection = 0
+    show_spell_menu()
+
+fn close_spell_menu()
+    in_spell_menu = false
+    update_commands(map[player_cell_index()] & CELL_TYPE)
+
+fn cancel_spell_menu()
+    close_spell_menu()
+    describe_cell(map[player_cell_index()] & CELL_TYPE)
+
+fn cast_selected_spell()
+    close_spell_menu()
+    if spell_selection == 0
+        cast_web()
+    else
+        player_attack(true)
+
 fn flee_in_direction(U direction)
     escape_battle()
     suppress_description = true
@@ -93,10 +120,18 @@ fn pads_level()
         return
 
     if in_battle
-        if pressed & BUTTON_A
+        if in_spell_menu
+            if pressed & BUTTON_A
+                cast_selected_spell()
+            else if pressed & BUTTON_B
+                cancel_spell_menu()
+            else if pressed & BUTTON_LEFT || pressed & BUTTON_RIGHT
+                spell_selection ^= 1
+                show_spell_menu()
+        else if pressed & BUTTON_A
             player_attack(false)
         else if pressed & BUTTON_B
-            player_attack(true)
+            open_spell_menu()
         else
             U direction = pressed & BUTTON_DPAD
             if direction != 0
