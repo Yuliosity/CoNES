@@ -1,5 +1,44 @@
 //Nametable, attribute, HUD, and sprite rendering.
 
+ct fn equipment_metasprite(U base, U attributes) U{}
+    return make_metasprite(0, Ms{}(
+        Ms(0, 0, base, attributes),
+        Ms(8, 0, base + 2, attributes)))
+
+data /sprites
+    [] player_metasprite
+        (equipment_metasprite($05, 0))
+
+    [] weapon_metasprite_0
+        (equipment_metasprite($21, 1))
+    [] weapon_metasprite_1
+        (equipment_metasprite($25, 2))
+    [] weapon_metasprite_2
+        (equipment_metasprite($29, 3))
+    [] weapon_metasprite_3
+        (equipment_metasprite($2D, 1))
+
+    [] armor_metasprite_0
+        (equipment_metasprite($31, 1))
+    [] armor_metasprite_1
+        (equipment_metasprite($35, 2))
+    [] armor_metasprite_2
+        (equipment_metasprite($39, 3))
+    [] armor_metasprite_3
+        (equipment_metasprite($3D, 3))
+
+ct fn weapon_metasprites() PPP/sprites[4]
+    PPP/sprites[4] res = PPP/sprites[4](
+        @weapon_metasprite_0, @weapon_metasprite_1,
+        @weapon_metasprite_2, @weapon_metasprite_3)
+    return res
+
+ct fn armor_metasprites() PPP/sprites[4]
+    PPP/sprites[4] res = PPP/sprites[4](
+        @armor_metasprite_0, @armor_metasprite_1,
+        @armor_metasprite_2, @armor_metasprite_3)
+    return res
+
 fn load_nametable(CCC/bkg nametable)
     ppu_reset_addr($2000)
     for UU i = 0; i < 1024; i += 1
@@ -318,39 +357,15 @@ fn redraw()
 
 fn set_player_x()
     U scr_x = LEFT_SCREEN + U(player_x * 24)
-    set_oam_x(0, scr_x)
-    set_oam_x(4, scr_x + 8)
-    set_oam_x(8, scr_x)
-    set_oam_x(12, scr_x + 8)
+    set_oam_x(PLAYER_OAM, scr_x)
+    set_oam_x(PLAYER_OAM + 4, scr_x + 8)
 
 fn set_player_y()
     U scr_y = TOP_SCREEN + U(player_y * 24)
-    set_oam_y(0, scr_y)
-    set_oam_y(4, scr_y)
-    set_oam_y(8, scr_y + 8)
-    set_oam_y(12, scr_y + 8)
-
-fn set_oam_pa(I.oam index, U p, U a)
-: +inline
-    oam{OAM_P + UU(index)} = p
-    oam{OAM_A + UU(index)} = a
-
-fn set_equipment_sprite(I.oam index, U x, U y, U tile, U attributes)
-: +inline
-    set_oam_pa(index, tile, attributes)
-    set_oam_x(index, x)
-    set_oam_y(index, y)
-
-fn set_equipment_metatile(I.oam index, U x, U y, U tile, U attributes)
-: +inline
-    set_equipment_sprite(index, x, y, tile, attributes)
-    set_equipment_sprite(index + 4, x + 8, y, tile + 1, attributes)
-    set_equipment_sprite(index + 8, x, y + 8, tile + $10, attributes)
-    set_equipment_sprite(index + 12, x + 8, y + 8, tile + $11, attributes)
+    set_oam_y(PLAYER_OAM, scr_y)
+    set_oam_y(PLAYER_OAM + 4, scr_y)
 
 fn set_equipment_sprites()
-    ct U[4] weapon_palettes = U[4](1, 2, 3, 1)
-    ct U[4] armor_palettes = U[4](1, 2, 3, 3)
-    set_equipment_metatile(212, 216, 120, $20 + (weapon << 1), weapon_palettes[weapon])
-    set_equipment_metatile(228, 216, 144, $28 + (armor << 1), armor_palettes[armor])
+    push_oam_metasprite_u(WEAPON_OAM, 216, 120, weapon_metasprites()[weapon])
+    push_oam_metasprite_u(ARMOR_OAM, 216, 144, armor_metasprites()[armor])
 

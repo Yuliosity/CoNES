@@ -40,16 +40,16 @@ end
 local function check_equipment(kind, level)
     local is_weapon = kind == "weapon"
     local actual_level = emu.read(is_weapon and WEAPON or ARMOR, emu.memType.nesDebug)
-    local base_tile = (is_weapon and 0x20 or 0x28) + level * 2
+    local base_tile = (is_weapon and 0x20 or 0x30) + level * 4
     local palette = (is_weapon and weapon_palettes or armor_palettes)[level + 1]
-    local oam_index = is_weapon and 212 or 228
+    local oam_index = is_weapon and 8 or 16
     local base_y = is_weapon and 120 or 144
     local ok = actual_level == level
-    for part = 0, 3 do
+    for part = 0, 1 do
         local index = oam_index + part * 4
-        local expected_y = base_y + (part >= 2 and 8 or 0)
-        local expected_x = 216 + (part % 2) * 8
-        local expected_tile = base_tile + (part % 2) + (part >= 2 and 16 or 0)
+        local expected_y = base_y
+        local expected_x = 216 + part * 8
+        local expected_tile = base_tile + 1 + part * 2
         ok = ok and emu.read(index, emu.memType.nesSpriteRam) == expected_y
         ok = ok and emu.read(index + 1, emu.memType.nesSpriteRam) == expected_tile
         ok = ok and emu.read(index + 2, emu.memType.nesSpriteRam) == palette

@@ -30,15 +30,25 @@ emu.addEventCallback(function()
         local state = emu.getState()
         local enabled = state["ppu.mask.spritesEnabled"]
         local ok = enabled
-        for index = 0, 12, 4 do
+        for index = 0, 4, 4 do
             local y = emu.read(index, emu.memType.nesSpriteRam)
             local tile = emu.read(index + 1, emu.memType.nesSpriteRam)
             local attr = emu.read(index + 2, emu.memType.nesSpriteRam)
             if y == 0xFF or attr ~= 0 then ok = false end
-            if index == 0 and tile ~= 0x02 then ok = false end
-            if index == 4 and tile ~= 0x03 then ok = false end
-            if index == 8 and tile ~= 0x12 then ok = false end
-            if index == 12 and tile ~= 0x13 then ok = false end
+            if index == 0 and tile ~= 0x05 then ok = false end
+            if index == 4 and tile ~= 0x07 then ok = false end
+        end
+        for index = 24, 28, 4 do
+            if emu.read(index, emu.memType.nesSpriteRam) ~= 0xFF then ok = false end
+        end
+        for index = 32, 224, 4 do
+            local y = emu.read(index, emu.memType.nesSpriteRam)
+            local tile = emu.read(index + 1, emu.memType.nesSpriteRam)
+            local attr = emu.read(index + 2, emu.memType.nesSpriteRam)
+            if y == 0xFF or tile ~= 0x13 or attr ~= 3 then ok = false end
+        end
+        for index = 228, 252, 4 do
+            if emu.read(index, emu.memType.nesSpriteRam) ~= 0xFF then ok = false end
         end
         if not ok then
             failures = failures + 1
