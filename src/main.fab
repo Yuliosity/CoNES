@@ -35,6 +35,14 @@ ct U ARMOR_OAM = 16
 ct U WEB_OAM = 24
 ct U BORDER_OAM = 32
 
+ct U BORDER_LEFT = 16
+ct U BORDER_TOP = 16
+ct U BORDER_RIGHT = 160
+ct U BORDER_BOTTOM = 160
+ct U BORDER_PITCH = 24
+ct U BORDER_VFLIP_OFFSET = 8
+ct U BORDER_PALETTE = 3
+
 ct U NO_EMPTY_CELL = FLOOR_CELL_COUNT
 ct U NO_EMPTY_MAP_CELL = MAP_CELL_COUNT
 
@@ -87,13 +95,13 @@ nmi main_nmi()
     redraw()
     ppu_reset_scroll(0, 0)
     ppu_upload_oam_poll_pads(0)
-    {PPUCTRL}(PPUCTRL_NMI_ON | PPUCTRL_SPR_8X16 | PPUCTRL_SPR_PT_1000)
+    {PPUCTRL}(PPUCTRL_NMI_ON | PPUCTRL_SPR_8X16)
     {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
 
 //No gameplay RAM is needed; the existing nametable and hardware OAM remain intact.
 nmi game_over_nmi()
     ppu_reset_scroll(0, 0)
-    {PPUCTRL}(PPUCTRL_NMI_ON | PPUCTRL_SPR_8X16 | PPUCTRL_SPR_PT_1000)
+    {PPUCTRL}(PPUCTRL_NMI_ON | PPUCTRL_SPR_8X16)
     {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
     poll_pads()
 
@@ -158,9 +166,27 @@ mode main()
 
     //Set sprites for room borders after all dynamic sprites.
     U spr = BORDER_OAM
-    for U x = 16; x < 16 + 7 * 24; x += 24
-        for U y = 16; y < 16 + 7 * 24; y += 24
-            spr = push_oam(spr, x, y, $13, 3)
+
+    //Top row: ┌ ┬ ┬ ┬ ┬ ┬ ┐
+    spr = push_oam(spr, BORDER_LEFT, BORDER_TOP, $01, BORDER_PALETTE)
+    for U x = BORDER_LEFT + BORDER_PITCH; x < BORDER_RIGHT; x += BORDER_PITCH
+        spr = push_oam(spr, x, BORDER_TOP, $03, BORDER_PALETTE)
+    spr = push_oam(spr, BORDER_RIGHT, BORDER_TOP, $01, BORDER_PALETTE | ATTR_H_FLIP)
+
+    //Middle rows: ├ ┼ ┼ ┼ ┼ ┼ ┤
+    for U y = BORDER_TOP + BORDER_PITCH; y < BORDER_BOTTOM; y += BORDER_PITCH
+        spr = push_oam(spr, BORDER_LEFT, y, $11, BORDER_PALETTE)
+        for U x = BORDER_LEFT + BORDER_PITCH; x < BORDER_RIGHT; x += BORDER_PITCH
+            spr = push_oam(spr, x, y, $13, BORDER_PALETTE)
+        spr = push_oam(spr, BORDER_RIGHT, y, $11, BORDER_PALETTE | ATTR_H_FLIP)
+
+    //Bottom row: └ ┴ ┴ ┴ ┴ ┴ ┘. Flipped tiles start one half-sprite higher.
+    U bottom_y = BORDER_BOTTOM - BORDER_VFLIP_OFFSET
+    spr = push_oam(spr, BORDER_LEFT, bottom_y, $01, BORDER_PALETTE | ATTR_V_FLIP)
+    for U x = BORDER_LEFT + BORDER_PITCH; x < BORDER_RIGHT; x += BORDER_PITCH
+        spr = push_oam(spr, x, bottom_y, $03, BORDER_PALETTE | ATTR_V_FLIP)
+    spr = push_oam(spr, BORDER_RIGHT, bottom_y, $01, BORDER_PALETTE | ATTR_HV_FLIP)
+
     //Hide the unused tail once; equipment is populated below.
     hide_oam(spr)
 

@@ -41,11 +41,46 @@ emu.addEventCallback(function()
         for index = 24, 28, 4 do
             if emu.read(index, emu.memType.nesSpriteRam) ~= 0xFF then ok = false end
         end
-        for index = 32, 224, 4 do
-            local y = emu.read(index, emu.memType.nesSpriteRam)
-            local tile = emu.read(index + 1, emu.memType.nesSpriteRam)
-            local attr = emu.read(index + 2, emu.memType.nesSpriteRam)
-            if y == 0xFF or tile ~= 0x13 or attr ~= 3 then ok = false end
+        for y = 0, 6 do
+            for x = 0, 6 do
+                local index = 32 + (y * 7 + x) * 4
+                local expected_tile = 0x13
+                local expected_attr = 3
+                if y == 0 then
+                    if x == 0 then
+                        expected_tile = 0x01
+                    elseif x == 6 then
+                        expected_tile = 0x01
+                        expected_attr = expected_attr | 0x40
+                    else
+                        expected_tile = 0x03
+                    end
+                elseif y == 6 then
+                    if x == 0 then
+                        expected_tile = 0x01
+                        expected_attr = expected_attr | 0x80
+                    elseif x == 6 then
+                        expected_tile = 0x01
+                        expected_attr = expected_attr | 0xC0
+                    else
+                        expected_tile = 0x03
+                        expected_attr = expected_attr | 0x80
+                    end
+                else
+                    if x == 0 then
+                        expected_tile = 0x11
+                    elseif x == 6 then
+                        expected_tile = 0x11
+                        expected_attr = expected_attr | 0x40
+                    end
+                end
+                local expected_y = 16 + y * 24
+                if (expected_attr & 0x80) ~= 0 then expected_y = expected_y - 8 end
+                local sprite_y = emu.read(index, emu.memType.nesSpriteRam)
+                local tile = emu.read(index + 1, emu.memType.nesSpriteRam)
+                local attr = emu.read(index + 2, emu.memType.nesSpriteRam)
+                if sprite_y ~= expected_y or tile ~= expected_tile or attr ~= expected_attr then ok = false end
+            end
         end
         for index = 228, 252, 4 do
             if emu.read(index, emu.memType.nesSpriteRam) ~= 0xFF then ok = false end
