@@ -75,6 +75,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Turn-based monster and boss battles with player/enemy stat HUD
 - Battle retreat with an enemy counterattack, matching the original damage formula
 - Web spell with INT cost, per-monster duration, counterattack suppression, and sprite overlay
+- Fireball with INT cost and the original post-cost damage formula
 - Central game-over mode with a clean A-button restart
 - Accurate GML monster names and all 16 CHR monster variants
 
@@ -92,5 +93,5 @@ The port's unique-item/final-boss placement and safe-start fallback remain inten
 
 ## Still to port
 
-- Fireball and IQ spells
+- IQ spell
 - Title/intro/end screens, music, and sound effects

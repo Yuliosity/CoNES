@@ -89,28 +89,28 @@ fn player_attack(Bool spell)
     U hp = cell_monster_hp(cell)
     U type = cell_monster_type(cell)
     U accuracy = dexterity
-    if spell
-        accuracy = intelligence
 
-    U damage = 0
+    U bonus_damage = 0
+    if spell
+        subtract_intelligence(1)
+        bonus_damage = intelligence + randb(intelligence + 1)
+
+    U physical_damage = 0
     CCC/text line1
-    if !spell && (curses & CURSE_BOOKSTUCK)
+    if curses & CURSE_BOOKSTUCK
         line1 = TEXT_HANDS_TRAPPED_BY_BOOK
     else if randb(40) < accuracy
-        if spell
-            damage = 1 + (intelligence >> 2) + randb(6)
-            line1 = TEXT_YOUR_SPELL_HITS
-        else
-            damage = 1 + weapon + (strength >> 3) + randb(4)
-            line1 = TEXT_YOU_HIT_A_MONSTER
+        physical_damage = 1 + weapon + (strength >> 3) + randb(4)
+        line1 = TEXT_YOU_HIT_A_MONSTER
+    else if bonus_damage != 0
+        line1 = TEXT_YOUR_SPELL_HITS
     else
-        if spell
-            line1 = TEXT_YOUR_SPELL_FAILED
-        else
-            line1 = TEXT_YOU_MISSED_A_MONSTER
+        line1 = TEXT_YOU_MISSED_A_MONSTER
 
-    if !spell && damage > 1 && (curses & CURSE_UNLUCKY)
-        damage = 1 + randb(damage)
+    if physical_damage > 1 && (curses & CURSE_UNLUCKY)
+        physical_damage = 1 + randb(physical_damage)
+
+    U damage = bonus_damage + physical_damage
 
     if damage >= hp && damage != 0
         in_battle = false
