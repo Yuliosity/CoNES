@@ -41,7 +41,7 @@ Shared label, glyph, text, HUD, and assertion helpers live in `tests/helpers.lua
 | D-pad | Move between cells; edges wrap around. Leave battle while moving |
 | A | Use stairs, open chests, read books, drink from pools, trade, fight, or restart after game over |
 | B | Spend a flare, open/cancel the spell menu in battle, or leave a shop |
-| Left/Right in the spell menu | Choose Web or Fireball |
+| Left/Right in the spell menu | Cycle Web, Fireball, or IQ |
 | Select + A | Debug: toggle visibility of the whole floor |
 | Select + Up/Down | Debug: change floor |
 
@@ -76,6 +76,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Battle retreat with an enemy counterattack, matching the original damage formula
 - Web spell with INT cost, per-monster duration, counterattack suppression, and sprite overlay
 - Fireball with INT cost and the original post-cost damage formula
+- IQ spell with the original INT-versus-monster-IQ success and failure rules
 - Central game-over mode with a clean A-button restart
 - Accurate GML monster names and all 16 CHR monster variants
 
@@ -93,5 +94,4 @@ The port's unique-item/final-boss placement and safe-start fallback remain inten
 
 ## Still to port
 
-- IQ spell
 - Title/intro/end screens, music, and sound effects

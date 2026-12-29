@@ -58,7 +58,7 @@ fn process_current_cell()
         weak_count += 1
         if weak_count == 20
             weak_count = 0
-            subtract_strength(1)
+            substract_str(1)
             action = ACT_DRAW_HUD
 
     Bool describe = !suppress_description

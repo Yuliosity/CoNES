@@ -37,6 +37,7 @@ for test in \
     tests/battle.lua \
     tests/web.lua \
     tests/fireball.lua \
+    tests/iq.lua \
     tests/escape.lua \
     tests/game-over.lua \
     tests/vblank.lua \

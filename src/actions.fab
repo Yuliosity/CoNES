@@ -93,7 +93,7 @@ fn open_chest()
         case 0
             line2 = TEXT_IT_EXPLODES
             line3 = TEXT_STRENGTH_DECREASED
-            subtract_strength(1 + randb(3))
+            substract_str(1 + randb(3))
             break
         case 1
             if weapon < 3
@@ -145,27 +145,28 @@ fn add_stat(U value, U amount) U
         value = 40
     return value
 
-fn subtract_stat(U value, U amount) U
+fn substract_stat(U value, U amount) U
 : +inline
     if amount >= value
         return 0
     return value - amount
 
 fn game_over_if_dead(U value)
+: +inline
     if value == 0
         goto mode game_over()
         : preserves
 
-fn subtract_strength(U amount)
-    strength = subtract_stat(strength, amount)
+fn substract_str(U amount)
+    strength = substract_stat(strength, amount)
     game_over_if_dead(strength)
 
-fn subtract_intelligence(U amount)
-    intelligence = subtract_stat(intelligence, amount)
+fn substract_int(U amount)
+    intelligence = substract_stat(intelligence, amount)
     game_over_if_dead(intelligence)
 
-fn subtract_dexterity(U amount)
-    dexterity = subtract_stat(dexterity, amount)
+fn substract_dex(U amount)
+    dexterity = substract_stat(dexterity, amount)
     game_over_if_dead(dexterity)
 
 fn read_book()
@@ -210,7 +211,7 @@ fn drink_pool()
             feeling = TEXT_YOU_FEEL_STRONGER
             break
         case 1
-            subtract_strength(amount)
+            substract_str(amount)
             feeling = TEXT_YOU_FEEL_WEAKER
             break
         case 2
@@ -218,7 +219,7 @@ fn drink_pool()
             feeling = TEXT_YOU_FEEL_SMARTER
             break
         case 3
-            subtract_intelligence(amount)
+            substract_int(amount)
             feeling = TEXT_YOU_FEEL_DUMBER
             break
         case 4
@@ -226,7 +227,7 @@ fn drink_pool()
             feeling = TEXT_YOU_FEEL_NIMBLER
             break
         case 5
-            subtract_dexterity(amount)
+            substract_dex(amount)
             feeling = TEXT_YOU_FEEL_CLUMSIER
             break
 
@@ -235,7 +236,7 @@ fn drink_pool()
 
 //ConE1 o_map/Other_11.gml: 54 random probes, one strength per gaze.
 fn gaze_orb()
-    subtract_strength(1)
+    substract_str(1)
     action = ACT_DRAW_HUD
 
     Bool found = false

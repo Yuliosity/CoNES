@@ -69,9 +69,9 @@ ct U WEB_ICON_Y = 176
 ct U HUD_FLOOR = 0
 ct U HUD_GOLD = 1
 ct U HUD_FLARES = 2
-ct U HUD_STRENGTH = 3
-ct U HUD_INTELLIGENCE = 4
-ct U HUD_DEXTERITY = 5
+ct U HUD_STR = 3
+ct U HUD_INT = 4
+ct U HUD_DEX = 5
 ct U HUD_ENEMY_HP = 6
 ct U HUD_ENEMY_AP = 7
 ct U HUD_ENEMY_IQ = 8
@@ -101,9 +101,9 @@ fn draw_hud()
         {PPUDATA}($30 + player_z + 1)
     draw_hud_u2(GOLD_COUNT_ADDR, HUD_GOLD, gold)
     draw_hud_u2(FLARE_COUNT_ADDR, HUD_FLARES, flares)
-    draw_hud_u2(STRENGTH_ADDR, HUD_STRENGTH, strength)
-    draw_hud_u2(INTELLIGENCE_ADDR, HUD_INTELLIGENCE, intelligence)
-    draw_hud_u2(DEXTERITY_ADDR, HUD_DEXTERITY, dexterity)
+    draw_hud_u2(STRENGTH_ADDR, HUD_STR, strength)
+    draw_hud_u2(INTELLIGENCE_ADDR, HUD_INT, intelligence)
+    draw_hud_u2(DEXTERITY_ADDR, HUD_DEX, dexterity)
 
     U hp = 0
     U attack = 0

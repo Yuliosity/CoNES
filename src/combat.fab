@@ -40,13 +40,13 @@ fn enemy_attack() CCC/text
     damage = reduce_damage(damage, armor + 1)
     if damage == 0
         damage = 1
-    subtract_strength(damage)
+    substract_str(damage)
     return TEXT_IT_HITS_YOU
 
 fn cast_web()
     U i = player_cell_index()
     monster_stuck[i] = 1 + randb(5)
-    subtract_intelligence(1)
+    substract_int(1)
     player_attack(false)
 
 fn escape_battle()
@@ -69,7 +69,7 @@ fn escape_battle()
         U attack = cell_monster_attack(cell)
         damage = attack + randb((attack >> 1) + 1)
         damage = reduce_damage(damage, armor + 1)
-        subtract_strength(damage)
+        substract_str(damage)
         if damage > 9
             outcome = TEXT_HITS_YOU_00
         else
@@ -83,6 +83,29 @@ fn escape_battle()
         else
             show_message_number(TEXT_LINE3_ADDR + 10, damage)
 
+fn defeat_current_monster(U type)
+    in_battle = false
+    consume_current_cell()
+
+    U reward = 1 + randb(type + 1)
+    add_gold(reward)
+    CCC/text line1 = TEXT_YOU_DEFEATED_A_MONSTER
+    if type == 16
+        line1 = TEXT_NIKOLAI_WAS_DEFEATED
+    if reward > 9
+        show_message(line1, TEXT_YOU_GET_00_GOLD, NO_TEXT)
+        show_message_number2(TEXT_LINE2_ADDR + 8, reward)
+    else
+        show_message(line1, TEXT_YOU_GET_0_GOLD, NO_TEXT)
+        show_message_number(TEXT_LINE2_ADDR + 8, reward)
+
+fn cast_iq()
+    U cell = map[player_cell_index()] & CELL_TYPE
+    if intelligence < cell_monster_iq(cell)
+        substract_int(intelligence)
+        return
+    defeat_current_monster(cell_monster_type(cell))
+
 fn player_attack(Bool spell)
     U i = player_cell_index()
     U cell = map[i] & CELL_TYPE
@@ -92,7 +115,7 @@ fn player_attack(Bool spell)
 
     U bonus_damage = 0
     if spell
-        subtract_intelligence(1)
+        substract_int(1)
         bonus_damage = intelligence + randb(intelligence + 1)
 
     U physical_damage = 0
@@ -113,21 +136,7 @@ fn player_attack(Bool spell)
     U damage = bonus_damage + physical_damage
 
     if damage >= hp && damage != 0
-        in_battle = false
-        consume_current_cell()
-
-        U reward = 1 + randb(type + 1)
-        add_gold(reward)
-        if type == 16
-            line1 = TEXT_NIKOLAI_WAS_DEFEATED
-        else
-            line1 = TEXT_YOU_DEFEATED_A_MONSTER
-        if reward > 9
-            show_message(line1, TEXT_YOU_GET_00_GOLD, NO_TEXT)
-            show_message_number2(TEXT_LINE2_ADDR + 8, reward)
-        else
-            show_message(line1, TEXT_YOU_GET_0_GOLD, NO_TEXT)
-            show_message_number(TEXT_LINE2_ADDR + 8, reward)
+        defeat_current_monster(type)
         return
 
     if damage != 0
