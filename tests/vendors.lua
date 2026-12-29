@@ -68,35 +68,35 @@ emu.addEventCallback(function()
         assert_result(H.read_text(0x2342, 30) == "POTION 3 PTS 10 GOLD" and H.read_text(0x2362, 30) == "STRENGTH", "strength menu")
         press({ a = true })
     elseif frame == 210 then
-        check_stats(20, 23, 20, 20)
+        check_stats(20, 23, 10, 15)
         assert_result(H.read_text(0x2362, 30) == "STRENGTH INCREASED", "strength purchase text")
         press({ right = true })
     elseif frame == 240 then
         assert_result(emu.read(SELECTION, emu.memType.nesDebug) == 1 and H.read_text(0x2362, 30) == "INTELLIGENCE", "intelligence selected")
         press({ a = true })
     elseif frame == 270 then
-        check_stats(10, 23, 23, 20)
+        check_stats(10, 23, 13, 15)
         press({ right = true })
     elseif frame == 300 then
         assert_result(emu.read(SELECTION, emu.memType.nesDebug) == 2 and H.read_text(0x2362, 30) == "DEXTERITY", "dexterity selected")
         press({ a = true })
     elseif frame == 330 then
-        check_stats(0, 23, 23, 23)
+        check_stats(0, 23, 13, 18)
         press({ a = true })
     elseif frame == 360 then
-        check_stats(0, 23, 23, 23)
+        check_stats(0, 23, 13, 18)
         assert_result(H.read_text(0x2362, 30) == "YOU ARE TOO POOR", "repeat purchase rejected when poor")
         emu.write(GOLD, 10, emu.memType.nesMemory)
         emu.write(SELECTION, 0, emu.memType.nesMemory)
         emu.write(STRENGTH, 38, emu.memType.nesMemory)
         press({ a = true })
     elseif frame == 390 then
-        check_stats(0, 40, 23, 23)
+        check_stats(0, 40, 13, 18)
         emu.write(GOLD, 10, emu.memType.nesMemory)
         press({ a = true })
     elseif frame == 420 then
         assert_result(emu.read(GOLD, emu.memType.nesDebug) == 10, "full stat keeps gold=10")
-        assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 40 and emu.read(INTELLIGENCE, emu.memType.nesDebug) == 23 and emu.read(DEXTERITY, emu.memType.nesDebug) == 23, "full stat purchase leaves stats unchanged")
+        assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 40 and emu.read(INTELLIGENCE, emu.memType.nesDebug) == 13 and emu.read(DEXTERITY, emu.memType.nesDebug) == 18, "full stat purchase leaves stats unchanged")
         assert_result(H.read_text(0x2342, 30) == "THIS STAT IS FULL", "full stat rejected")
         press({ b = true })
     elseif frame == 450 then

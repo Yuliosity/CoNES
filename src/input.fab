@@ -186,10 +186,26 @@ fn pads_level()
             set_player_y()
             visit_current_cell()
     else if pressed & BUTTON_LEFT
-        player_x = dec_wrap(player_x)
-        set_player_x()
-        visit_current_cell()
+        if select
+            //Debug: cycle character types until the selection screen is implemented.
+            if character_type == 0
+                set_character(2)
+            else
+                set_character(character_type - 1)
+            action = ACT_DRAW_HUD
+        else
+            player_x = dec_wrap(player_x)
+            set_player_x()
+            visit_current_cell()
     else if pressed & BUTTON_RIGHT
-        player_x = inc_wrap(player_x)
-        set_player_x()
-        visit_current_cell()
+        if select
+            //Debug: cycle character types until the selection screen is implemented.
+            U type = character_type + 1
+            if type > 2
+                type = 0
+            set_character(type)
+            action = ACT_DRAW_HUD
+        else
+            player_x = inc_wrap(player_x)
+            set_player_x()
+            visit_current_cell()

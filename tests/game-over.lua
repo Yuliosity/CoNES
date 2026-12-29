@@ -103,7 +103,7 @@ emu.addEventCallback(function()
         press({ a = true })
     elseif frame == 250 then
         assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 0, "A returns to main mode")
-        assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 20 and emu.read(INTELLIGENCE, emu.memType.nesDebug) == 20 and emu.read(DEXTERITY, emu.memType.nesDebug) == 20, "restart resets player stats")
+        assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 20 and emu.read(INTELLIGENCE, emu.memType.nesDebug) == 10 and emu.read(DEXTERITY, emu.memType.nesDebug) == 15, "restart resets player stats")
         assert_result(emu.read(GOLD, emu.memType.nesDebug) == 0 and emu.read(CURSES, emu.memType.nesDebug) == 0 and emu.read(ARTEFACTS, emu.memType.nesDebug) == 0 and emu.read(WEAK_COUNT, emu.memType.nesDebug) == 0, "restart resets inventory and curses")
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 0 and emu.read(IN_SHOP, emu.memType.nesDebug) == 0, "restart leaves battle and shop state")
         assert_result(emu.read(MAP + current_index(), emu.memType.nesDebug) == 0x80, "restart creates a known safe empty cell")

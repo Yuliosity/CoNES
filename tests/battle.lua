@@ -93,7 +93,7 @@ emu.addEventCallback(function()
         if state == "normal_encounter" then
             assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "monster encounter starts battle")
             assert_result(H.read_hud(0x22D3) == 8 and H.read_hud(0x22F3) == 6 and H.read_hud(0x2313) == 14, "monster HP/AP/IQ HUD")
-            assert_result(H.read_hud(0x22DC) == 20 and H.read_hud(0x22FC) == 20 and H.read_hud(0x231C) == 20, "player stat HUD")
+            assert_result(H.read_hud(0x22DC) == 20 and H.read_hud(0x22FC) == 10 and H.read_hud(0x231C) == 15, "player stat HUD")
             assert_result(H.read_command(0x22C5) == "FIGHT" and H.read_command(0x22E5) == "CAST", "battle commands")
             emu.write(DEXTERITY, 40, emu.memType.nesMemory)
             emu.write(WEAPON, 3, emu.memType.nesMemory)

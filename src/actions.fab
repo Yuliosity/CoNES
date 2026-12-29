@@ -137,13 +137,30 @@ fn open_chest()
         else
             show_message_number(TEXT_LINE2_ADDR + 16, amount)
 
-fn add_stat(U value, U amount) U
+fn set_character(U type)
+    character_type = type
+    strength = character_start_str()[type]
+    intelligence = character_start_int()[type]
+    dexterity = character_start_dex()[type]
+    push_oam_metasprite_u(PLAYER_OAM, 0, 0, player_metasprites()[type])
+    set_player_x()
+    set_player_y()
+
+fn add_stat(U value, U amount, U maximum) U
 : +inline
-    //The champion's maximum STR/INT/DEX is 40.
     value += amount
-    if value > 40
-        value = 40
+    if value > maximum
+        value = maximum
     return value
+
+fn add_str(U amount)
+    strength = add_stat(strength, amount, character_max_str()[character_type])
+
+fn add_int(U amount)
+    intelligence = add_stat(intelligence, amount, character_max_int()[character_type])
+
+fn add_dex(U amount)
+    dexterity = add_stat(dexterity, amount, character_max_dex()[character_type])
 
 fn substract_stat(U value, U amount) U
 : +inline
@@ -177,17 +194,17 @@ fn read_book()
     CCC/text line3 = NO_TEXT
     switch outcome
         case 0
-            strength = add_stat(strength, 5 + randb(6))
+            add_str(5 + randb(6))
             line2 = TEXT_MANUAL_OF_STRENGTH
             line3 = TEXT_STRENGTH_INCREASED
             break
         case 1
-            intelligence = add_stat(intelligence, 5 + randb(6))
+            add_int(5 + randb(6))
             line2 = TEXT_MANUAL_OF_INTELLIGENCE
             line3 = TEXT_INTELLIGENCE_INCREASED
             break
         case 2
-            dexterity = add_stat(dexterity, 5 + randb(6))
+            add_dex(5 + randb(6))
             line2 = TEXT_MANUAL_OF_DEXTERITY
             line3 = TEXT_DEXTERITY_INCREASED
             break
@@ -207,7 +224,7 @@ fn drink_pool()
     CCC/text feeling
     switch outcome
         case 0
-            strength = add_stat(strength, amount)
+            add_str(amount)
             feeling = TEXT_YOU_FEEL_STRONGER
             break
         case 1
@@ -215,7 +232,7 @@ fn drink_pool()
             feeling = TEXT_YOU_FEEL_WEAKER
             break
         case 2
-            intelligence = add_stat(intelligence, amount)
+            add_int(amount)
             feeling = TEXT_YOU_FEEL_SMARTER
             break
         case 3
@@ -223,7 +240,7 @@ fn drink_pool()
             feeling = TEXT_YOU_FEEL_DUMBER
             break
         case 4
-            dexterity = add_stat(dexterity, amount)
+            add_dex(amount)
             feeling = TEXT_YOU_FEEL_NIMBLER
             break
         case 5
@@ -292,21 +309,24 @@ fn buy_potion()
         return
 
     U value = strength
+    U maximum = character_max_str()[character_type]
     if shop_selection == 1
         value = intelligence
+        maximum = character_max_int()[character_type]
     else if shop_selection == 2
         value = dexterity
-    if value >= 40
+        maximum = character_max_dex()[character_type]
+    if value >= maximum
         show_message(TEXT_THIS_STAT_IS_FULL, shop_stat_name(), NO_TEXT)
         return
 
     gold -= 10
     if shop_selection == 0
-        strength = add_stat(strength, 3)
+        add_str(3)
     else if shop_selection == 1
-        intelligence = add_stat(intelligence, 3)
+        add_int(3)
     else
-        dexterity = add_stat(dexterity, 3)
+        add_dex(3)
     action = ACT_DRAW_HUD
     show_message(TEXT_YOU_BOUGHT_A_POTION, shop_increased_text(), NO_TEXT)
 

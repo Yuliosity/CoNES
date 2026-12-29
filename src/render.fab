@@ -6,8 +6,12 @@ ct fn equipment_metasprite(U base, U attributes) U{}
         Ms(8, 0, base + 2, 0)))
 
 data /sprites
-    [] player_metasprite
+    [] player_metasprite_0
         (equipment_metasprite($05, 0))
+    [] player_metasprite_1
+        (equipment_metasprite($09, 0))
+    [] player_metasprite_2
+        (equipment_metasprite($0D, 0))
     [] web_metasprite
         (equipment_metasprite($41, 3))
 
@@ -28,6 +32,11 @@ data /sprites
         (equipment_metasprite($39, 3))
     [] armor_metasprite_3
         (equipment_metasprite($3D, 3))
+
+ct fn player_metasprites() PPP/sprites[3]
+    PPP/sprites[3] res = PPP/sprites[3](
+        @player_metasprite_0, @player_metasprite_1, @player_metasprite_2)
+    return res
 
 ct fn weapon_metasprites() PPP/sprites[4]
     PPP/sprites[4] res = PPP/sprites[4](

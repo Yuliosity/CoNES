@@ -84,10 +84,10 @@ emu.addEventCallback(function()
         check_manual(1, "MANUAL OF STRENGTH", "STRENGTH INCREASED", 40, 40)
         setup(1)
     elseif frame == 210 then
-        check_manual(2, "MANUAL OF INTELLIGENCE", "INTELLIGENCE INCREASED", 25, 30)
+        check_manual(2, "MANUAL OF INTELLIGENCE", "INTELLIGENCE INCREASED", 15, 20)
         setup(2)
     elseif frame == 240 then
-        check_manual(3, "MANUAL OF DEXTERITY", "DEXTERITY INCREASED", 25, 30)
+        check_manual(3, "MANUAL OF DEXTERITY", "DEXTERITY INCREASED", 20, 30)
         setup(4)
     elseif frame == 270 then
         check_unchanged()

@@ -83,7 +83,7 @@ emu.addEventCallback(function()
         press({ a = true })
     elseif frame == 230 then
         assert_result(emu.read(IN_SPELL_MENU, emu.memType.nesDebug) == 0, "casting closes spell menu")
-        assert_result(emu.read(INTELLIGENCE, emu.memType.nesDebug) == 19, "Web costs one intelligence")
+        assert_result(emu.read(INTELLIGENCE, emu.memType.nesDebug) == 9, "Web costs one intelligence")
         assert_result(emu.read(STUCK + current_index(), emu.memType.nesDebug) == 4, "Web starts five-turn duration after attack")
         assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 20, "Web suppresses counterattack")
         assert_result(H.read_text(0x2382) == "STUCK IN THE WEB", "Web status message")

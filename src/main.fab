@@ -56,6 +56,25 @@ ct U CURSES_SIGN_CLEARS = $1F
 ct U GOLDSIGN_BIT = $40
 ct U LAMP_BIT = $80
 
+//ConE1 o_player/Create_0.gml: the three normal heroes and their stat caps.
+ct fn character_start_str() U[3]
+    return U[3](20, 10, 15)
+
+ct fn character_start_int() U[3]
+    return U[3](10, 15, 20)
+
+ct fn character_start_dex() U[3]
+    return U[3](15, 20, 10)
+
+ct fn character_max_str() U[3]
+    return U[3](40, 20, 30)
+
+ct fn character_max_int() U[3]
+    return U[3](20, 30, 40)
+
+ct fn character_max_dex() U[3]
+    return U[3](30, 40, 20)
+
 vars /level
     U[MAP_CELL_COUNT] map
     U[MAP_CELL_COUNT] monster_stuck = U[MAP_CELL_COUNT]()
@@ -84,9 +103,10 @@ vars /player
     U weak_count = 0
     U weapon = 0
     U armor = 0
+    U character_type = 0
     U strength = 20
-    U intelligence = 20
-    U dexterity = 20
+    U intelligence = 10
+    U dexterity = 15
     Bool in_battle = false
     Bool game_over_active = false
     Bool in_shop = false
@@ -152,16 +172,12 @@ mode main()
     while player_x >= 6
         player_x -= 6
         player_y += 1
+    set_character(character_type)
     set_visible()
     prepare_attributes()
     show_current_cell()
     update_commands(EMPTY)
     describe_cell(EMPTY)
-
-    //Set the player sprite
-    push_oam_metasprite_u(PLAYER_OAM, 0, 0, @player_metasprite)
-    set_player_x()
-    set_player_y()
 
     //Keep the reserved Web sprites hidden until Web is implemented.
     set_oam_y(WEB_OAM, $FF)

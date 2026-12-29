@@ -44,6 +44,7 @@ Shared label, glyph, text, HUD, and assertion helpers live in `tests/helpers.lua
 | Left/Right in the spell menu | Cycle Web, Fireball, or IQ |
 | Select + A | Debug: toggle visibility of the whole floor |
 | Select + Up/Down | Debug: change floor |
+| Select + Left/Right | Debug: cycle character types |
 
 Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkholes trigger automatically. The lamp reveals orthogonally adjacent cells as you explore. At vendors, use the D-pad to choose a stat potion, A to buy, and B to leave.
 
@@ -77,6 +78,7 @@ Gold, flares, artefacts, and the lamp are collected on entry. Warps and sinkhole
 - Web spell with INT cost, per-monster duration, counterattack suppression, and sprite overlay
 - Fireball with INT cost and the original post-cost damage formula
 - IQ spell with the original INT-versus-monster-IQ success and failure rules
+- Three character types with distinct starting stats, stat caps, and metasprites
 - Central game-over mode with a clean A-button restart
 - Accurate GML monster names and all 16 CHR monster variants
 
@@ -94,4 +96,5 @@ The port's unique-item/final-boss placement and safe-start fallback remain inten
 
 ## Still to port
 
+- Character selection screen
 - Title/intro/end screens, music, and sound effects
