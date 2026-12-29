@@ -2,6 +2,12 @@
 
 A NES port of [Castle of No Escape](https://store.steampowered.com/app/635060/Castle_of_no_Escape/) using [NESFab](https://pubby.games/nesfab). Gameplay rules are being ported from the official [ConE1 GameMaker sources](https://github.com/Xitilon/castle-of-no-escape-1-and-2-free/tree/main/ConE1), with graphics and the packed map-cell format based on the original [unfinished NES port](https://github.com/Xitilon/castle-of-no-escape-1-and-2-free/tree/main/ConE1NES%20beta%202021).
 
+## Screenshots
+
+| Character selection | Exploring the castle | Monster combat |
+| --- | --- | --- |
+| ![Character selection screen](docs/screenshots/selection.png) | ![Exploring the castle](docs/screenshots/exploring.png) | ![Monster combat](docs/screenshots/combat.png) |
+
 ## Build
 
 ```sh
