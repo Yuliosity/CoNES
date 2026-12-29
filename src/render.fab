@@ -7,9 +7,9 @@ ct fn equipment_metasprite(U base, U attributes) U{}
 
 data /sprites
     [] player_metasprite_0
-        (equipment_metasprite($05, 0))
+        (equipment_metasprite($05, 1))
     [] player_metasprite_1
-        (equipment_metasprite($09, 0))
+        (equipment_metasprite($09, 3))
     [] player_metasprite_2
         (equipment_metasprite($0D, 0))
     [] web_metasprite

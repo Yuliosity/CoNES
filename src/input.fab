@@ -187,7 +187,7 @@ fn pads_level()
             visit_current_cell()
     else if pressed & BUTTON_LEFT
         if select
-            //Debug: cycle character types until the selection screen is implemented.
+            //Debug: cycle character types.
             if character_type == 0
                 set_character(2)
             else
@@ -199,7 +199,7 @@ fn pads_level()
             visit_current_cell()
     else if pressed & BUTTON_RIGHT
         if select
-            //Debug: cycle character types until the selection screen is implemented.
+            //Debug: cycle character types.
             U type = character_type + 1
             if type > 2
                 type = 0

@@ -23,6 +23,7 @@ local START_STATS = {
     { 15, 20, 10 },
 }
 local SPRITE_TILES = { 0x05, 0x09, 0x0D }
+local SPRITE_PALETTES = { 1, 3, 0 }
 local POOL_SEEDS = { [0] = { 2, 1 }, [2] = { 2, 128 }, [4] = { 1, 1 } }
 
 local function press(buttons)
@@ -45,6 +46,7 @@ local function check_character(character_type, label)
     check_stats(START_STATS[character_type + 1], label)
     local base = SPRITE_TILES[character_type + 1]
     assert_result(emu.read(1, emu.memType.nesSpriteRam) == base and emu.read(5, emu.memType.nesSpriteRam) == base + 2, string.format("%s metasprite=%02X,%02X", label, base, base + 2))
+    assert_result(emu.read(2, emu.memType.nesSpriteRam) == SPRITE_PALETTES[character_type + 1] and emu.read(6, emu.memType.nesSpriteRam) == SPRITE_PALETTES[character_type + 1], label .. " sprite palette")
     local x = emu.read(X, emu.memType.nesDebug)
     local y = emu.read(Y, emu.memType.nesDebug)
     local z = emu.read(Z, emu.memType.nesDebug)

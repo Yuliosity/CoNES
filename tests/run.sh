@@ -23,6 +23,7 @@ for test in \
     tests/input-buffering.lua \
     tests/hud-dirty.lua \
     tests/current-icon.lua \
+    tests/character-selection.lua \
     tests/characters.lua \
     tests/books.lua \
     tests/curses.lua \

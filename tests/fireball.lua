@@ -102,10 +102,10 @@ emu.addEventCallback(function()
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 1, "high-DEX Fireball is nonlethal")
         assert_result(H.read_text(0x2342) == "YOU HIT A MONSTER", "high-DEX physical hit message")
 
-        emu.write(DEXTERITY, 0, emu.memType.nesMemory)
         emu.write(INTELLIGENCE, 5, emu.memType.nesMemory)
         set_next_cell(0x7F)
     elseif frame == 470 then
+        emu.write(DEXTERITY, 0, emu.memType.nesMemory)
         seed(1, 1)
         cast_fireball()
     elseif frame == 500 then

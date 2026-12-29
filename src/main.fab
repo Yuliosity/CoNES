@@ -150,7 +150,11 @@ mode game_over()
             can_restart = true
         nmi
 
-mode main() 
+mode main()
+    goto mode selection()
+    : preserves
+
+mode game()
 : nmi main_nmi
     {PPUCTRL}(0)
     {PPUMASK}(0)

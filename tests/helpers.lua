@@ -36,4 +36,29 @@ function H.assert_result(ok, text)
     return ok
 end
 
+-- Most tests start in gameplay; the selection test opts out of this startup input.
+H.auto_select_character = true
+local auto_select_frame = 0
+local auto_select_registered = false
+local function auto_select_input()
+    auto_select_frame = auto_select_frame + 1
+    if auto_select_frame < 30 then return end
+    local phase = auto_select_frame - 30
+    if phase <= 2 then
+        emu.setInput({ a = true }, 0)
+    elseif phase <= 4 then
+        emu.setInput({ a = false }, 0)
+    elseif phase <= 6 then
+        emu.setInput({ a = true }, 0)
+    elseif phase == 7 then
+        emu.setInput({ a = false }, 0)
+    end
+end
+emu.addEventCallback(function()
+    if H.auto_select_character and not auto_select_registered then
+        auto_select_registered = true
+        emu.addEventCallback(auto_select_input, emu.eventType.inputPolled)
+    end
+end, emu.eventType.endFrame)
+
 return H

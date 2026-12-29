@@ -1,0 +1,50 @@
+//Character selection screen and transitions into gameplay.
+
+data /bkg
+    [] selection_bkg
+        file(raw, "assets/selection.nam")
+
+nmi selection_nmi()
+    ppu_reset_scroll(0, 0)
+    ppu_upload_oam_poll_pads(0)
+    {PPUCTRL}(PPUCTRL_NMI_ON | PPUCTRL_SPR_8X16)
+    {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
+
+fn choose_character(U type)
+: +inline
+    character_type = type
+    goto mode game()
+    : preserves /player
+
+mode selection()
+: nmi selection_nmi
+    {PPUCTRL}(0)
+    {PPUMASK}(0)
+    palette = game_palette
+    ppu_upload_palette()
+    load_nametable(@selection_bkg)
+
+    //ConE1 o_select_hero/Draw_0.gml positions the sprites at x=8.
+    push_oam_metasprite_u(0, 8, 28, player_metasprites()[0])
+    push_oam_metasprite_u(8, 8, 92, player_metasprites()[1])
+    push_oam_metasprite_u(16, 8, 156, player_metasprites()[2])
+    hide_oam(24)
+
+    ppu_reset_scroll(0, 0)
+    {PPUCTRL}(PPUCTRL_NMI_ON | PPUCTRL_SPR_8X16)
+
+    //Do not reuse the press that entered this screen, including after game over.
+    Bool can_select = false
+    while true
+        update_pads()
+        if pads[0].held & (BUTTON_A | BUTTON_B | BUTTON_SELECT)
+            if can_select
+                if pads[0].pressed & BUTTON_A
+                    choose_character(0)
+                else if pads[0].pressed & BUTTON_B
+                    choose_character(1)
+                else if pads[0].pressed & BUTTON_SELECT
+                    choose_character(2)
+        else
+            can_select = true
+        nmi

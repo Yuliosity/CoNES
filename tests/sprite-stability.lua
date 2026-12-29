@@ -34,7 +34,7 @@ emu.addEventCallback(function()
             local y = emu.read(index, emu.memType.nesSpriteRam)
             local tile = emu.read(index + 1, emu.memType.nesSpriteRam)
             local attr = emu.read(index + 2, emu.memType.nesSpriteRam)
-            if y == 0xFF or attr ~= 0 then ok = false end
+            if y == 0xFF or attr ~= 1 then ok = false end
             if index == 0 and tile ~= 0x05 then ok = false end
             if index == 4 and tile ~= 0x07 then ok = false end
         end

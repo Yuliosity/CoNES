@@ -102,7 +102,10 @@ emu.addEventCallback(function()
         monitor = false
         press({ a = true })
     elseif frame == 250 then
-        assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 0, "A returns to main mode")
+        assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 0, "A leaves game-over mode")
+        assert_result(H.read_text(0x20C4) == " PRESS A", "restart opens character selection")
+        press({ a = true })
+    elseif frame == 300 then
         assert_result(emu.read(STRENGTH, emu.memType.nesDebug) == 20 and emu.read(INTELLIGENCE, emu.memType.nesDebug) == 10 and emu.read(DEXTERITY, emu.memType.nesDebug) == 15, "restart resets player stats")
         assert_result(emu.read(GOLD, emu.memType.nesDebug) == 0 and emu.read(CURSES, emu.memType.nesDebug) == 0 and emu.read(ARTEFACTS, emu.memType.nesDebug) == 0 and emu.read(WEAK_COUNT, emu.memType.nesDebug) == 0, "restart resets inventory and curses")
         assert_result(emu.read(IN_BATTLE, emu.memType.nesDebug) == 0 and emu.read(IN_SHOP, emu.memType.nesDebug) == 0, "restart leaves battle and shop state")
@@ -112,7 +115,7 @@ emu.addEventCallback(function()
         emu.write(MAP + z * 36 + y * 6 + ((x + 1) % 6), 0x80, emu.memType.nesMemory)
         death_x = x
         press({ right = true })
-    elseif frame == 300 then
+    elseif frame == 350 then
         local x = position()
         assert_result(emu.read(GAME_OVER, emu.memType.nesDebug) == 0 and x == (death_x + 1) % 6, "restarted game accepts movement")
         print(string.format("RESULT failures=%d", failures))
